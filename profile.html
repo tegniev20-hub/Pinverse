@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PINVERSE — Профиль</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="profile">
+<header>
+<a class="logo" href="index.html"><img src="logo.svg" alt=""><span>PINVERSE</span></a>
+<nav><a href="index.html">Главная</a><a href="create.html">Создать</a><a href="collage.html">Коллаж</a><a href="profile.html">Профиль</a><a href="settings.html">Настройки</a><a href="login.html">Войти</a></nav>
+</header>
+<main>
+<p id="message" role="status"></p>
+<div class="who"><img id="avatar" alt=""><h1 id="name"></h1><p id="bio"></p></div>
+<form id="edit" class="box" hidden><input id="newname" placeholder="Имя" maxlength="30" required>
+<input id="newbio" placeholder="О себе" maxlength="200"><label>Фото профиля <input id="newavatar" type="file" accept="image/*"></label><button>Сохранить профиль</button></form>
+<div class="chips"><button id="mine">Мои пины</button><button id="saved">Сохранённое</button><button id="logout">Выйти</button></div>
+<div id="boards" class="chips"></div>
+<section id="feed" class="feed"></section>
+<p class="foot"><a href="rules.html">Правила и конфиденциальность</a></p>
+</main>
+<script type="module" src="script.js"></script>
+</body>
+</html>

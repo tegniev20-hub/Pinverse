@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PINVERSE — Создать</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="create">
+<header>
+<a class="logo" href="index.html"><img src="logo.svg" alt=""><span>PINVERSE</span></a>
+<nav><a href="index.html">Главная</a><a href="create.html">Создать</a><a href="collage.html">Коллаж</a><a href="profile.html">Профиль</a><a href="settings.html">Настройки</a><a href="login.html">Войти</a></nav>
+</header>
+<main>
+<p id="message" role="status"></p>
+<form id="create" class="box"><h1>Новый пин</h1>
+<input id="file" type="file" accept="image/*,video/*" required><div id="preview"></div>
+<input id="title" placeholder="Название" maxlength="100" required>
+<select id="category"></select><button>Опубликовать</button></form>
+<p class="foot"><a href="rules.html">Правила и конфиденциальность</a></p>
+</main>
+<script type="module" src="script.js"></script>
+</body>
+</html>

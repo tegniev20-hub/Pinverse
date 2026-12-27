@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PINVERSE — Пин</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="pin">
+<header>
+<a class="logo" href="index.html"><img src="logo.svg" alt=""><span>PINVERSE</span></a>
+<nav><a href="index.html">Главная</a><a href="create.html">Создать</a><a href="collage.html">Коллаж</a><a href="profile.html">Профиль</a><a href="settings.html">Настройки</a><a href="login.html">Войти</a></nav>
+</header>
+<main>
+<p id="message" role="status"></p>
+<div class="pinwrap"><div id="media"></div><div>
+<section id="pin" class="box"></section><section class="box"><h2>Комментарии</h2><div id="comments"></div>
+<form id="comment"><input id="text" placeholder="Ваш комментарий" maxlength="500" required><button>Отправить</button></form></section>
+</div></div>
+<h2>Похожее</h2><section id="feed" class="feed"></section>
+<p class="foot"><a href="rules.html">Правила и конфиденциальность</a></p>
+</main>
+<script type="module" src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+import { pinTools } from "./tools.js";
+import { collageStudio } from "./collage.js";
+const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
+const $ = id => document.getElementById(id);
+const page = document.body.dataset.page;
+const CATS = ["Дизайн", "Автомобили", "Архитектура", "Мода", "Природа", "Технологии", "Цитаты", "Животные", "Города", "Горы", "Юмор", "Еда", "Спорт", "Путешествия", "Музыка", "Искусство"];
+const pref = (key, value) => { try { if (value !== undefined) localStorage.setItem(key, value); return localStorage.getItem(key) || ""; } catch { return value || ""; } };
+const look = () => { document.documentElement.dataset.theme = pref("theme"); document.documentElement.dataset.size = pref("size"); };
+look();
+const notify = text => $("message").textContent = text;
+const check = ({ data, error }) => { if (error) throw error; return data; };
+const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+
+const media = (p, full) => p.media_type === "video"
+  ? make("video", { src: p.image_url.startsWith("blob:") ? p.image_url : p.image_url + "#t=0.1", controls: !!full, muted: !full, playsInline: true, preload: "metadata" })
+  : make("img", { src: p.image_url, alt: p.title || "", loading: "lazy" });
+async function upload(user, file) {
+  const path = `${user.id}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
+  check(await db.storage.from("posts").upload(path, file));
+  return db.storage.from("posts").getPublicUrl(path).data.publicUrl;
+}
+
+function show(posts) {
+  $("feed").replaceChildren(...posts.map(p => {
+    const a = make("a", { className: "card", href: `pin.html?id=${p.id}` });
+    a.append(media(p), make("p", { textContent: (p.media_type === "video" ? "▶ " : "") + (p.title || "Без названия") }));
+    return a;
+  }));
+  if (!posts.length) $("feed").textContent = "Пока пусто.";
+}
+const posts = () => db.from("posts").select("*").order("created_at", { ascending: false });
+
+async function home(user) {
+  const all = check(await posts().limit(100));
+  let cat = "Все";
+  const follows = user ? check(await db.from("pv_follows").select("following").eq("follower", user.id)).map(f => f.following) : [];
+  const draw = () => {
+    const q = $("search").value.toLowerCase();
+    show(all.filter(p => (cat === "Все" || p.category === cat || (cat === "Подписки" && follows.includes(p.user_id))) && (p.title || "").toLowerCase().includes(q)));
+    [...$("cats").children].forEach(b => b.className = b.textContent === cat ? "" : "off");
+  };
+  $("cats").append(...["Все", ...(user ? ["Подписки"] : []), ...CATS].map(c => make("button", { textContent: c, onclick: () => { cat = c; draw(); } })));
+  $("search").oninput = draw;
+  draw();
+}
+
+async function create(user) {
+  $("category").append(...CATS.map(c => make("option", { textContent: c })));
+  $("file").onchange = () => {
+    const f = $("file").files[0];
+    if (f) $("preview").replaceChildren(media({ image_url: URL.createObjectURL(f), media_type: f.type.startsWith("video/") ? "video" : "image" }, true));
+  };
+  $("create").onsubmit = async e => {
+    e.preventDefault();
+    const button = e.submitter;
+    button.disabled = true;
+    try {
+      const f = $("file").files[0];
+      if (!/^(image|video)\//.test(f.type)) throw new Error("Выберите фото или видео.");
+      if (f.size > 50 * 1024 * 1024) throw new Error("Файл больше 50 МБ.");
+      notify("Загрузка...");
+      const url = await upload(user, f);
+      check(await db.from("posts").insert({ user_id: user.id, image_url: url, title: $("title").value.trim(), category: $("category").value, media_type: f.type.startsWith("video/") ? "video" : "image" }));
+      location.href = "index.html";
+    } catch (err) { notify(err.message); button.disabled = false; }
+  };
+}
+
+async function pin(user) {
+  const id = new URLSearchParams(location.search).get("id");
+  const p = check(await db.from("posts").select("*").eq("id", id).single());
+  const save = make("button", { textContent: "Сохранить" });
+  const board = make("input", { placeholder: "Доска (например, Идеи для дома)", maxLength: 40 });
+  save.onclick = async () => {
+    if (!user) return location.href = "login.html";
+    const { error } = await db.from("pv_saves").upsert({ user_id: user.id, post_id: String(p.id), board: board.value.trim() });
+    error ? notify(error.message) : save.textContent = "Сохранено ✓";
+  };
+  const author = check(await db.from("profiles").select("username").eq("id", p.user_id).maybeSingle());
+  $("media").append(media(p, true));
+  $("pin").append(make("h1", { textContent: p.title || "Без названия" }),
+    make("a", { className: "author", href: `profile.html?id=${p.user_id}`, textContent: "Автор: " + (author?.username || "пользователь") }), board, save);
+  const comments = async () => {
+    const list = check(await db.from("pv_comments").select("*").eq("post_id", String(p.id)).order("created_at"));
+    const ids = [...new Set(list.map(c => c.user_id))];
+    const names = ids.length ? check(await db.from("profiles").select("id,username").in("id", ids)) : [];
+    $("comments").replaceChildren(...list.map(c => {
+      const row = make("p");
+      row.append(make("a", { className: "author", href: `profile.html?id=${c.user_id}`, textContent: (names.find(n => n.id === c.user_id)?.username || "пользователь") + ": " }), c.body);
+      return row;
+    }));
+  };
+  $("comment").onsubmit = async e => {
+    e.preventDefault();
+    if (!user) return location.href = "login.html";
+    try {
+      const me = check(await db.from("profiles").select("username").eq("id", user.id).maybeSingle());
+      check(await db.from("pv_comments").insert({ post_id: String(p.id), user_id: user.id, username: me?.username || "пользователь", body: $("text").value.trim() }));
+      $("text").value = "";
+      await comments();
+    } catch (err) { notify(err.message); }
+  };
+  await comments();
+  const likes = async () => check(await db.from("pv_likes").select("user_id").eq("post_id", String(p.id)));
+  const like = make("button");
+  let list = await likes();
+  const mine = () => list.some(l => l.user_id === user?.id);
+  const label = () => like.textContent = `${mine() ? "♥" : "♡"} ${list.length}`;
+  label();
+  like.onclick = async () => {
+    if (!user) return location.href = "login.html";
+    like.disabled = true;
+    try {
+      check(mine()
+        ? await db.from("pv_likes").delete().eq("post_id", String(p.id)).eq("user_id", user.id)
+        : await db.from("pv_likes").insert({ user_id: user.id, post_id: String(p.id) }));
+      list = await likes(); label();
+    } catch (err) { notify(err.message); }
+    like.disabled = false;
+  };
+  const report = make("button", { textContent: "Пожаловаться", onclick: async () => {
+    if (!user) return location.href = "login.html";
+    const { error } = await db.from("pv_reports").insert({ post_id: String(p.id), user_id: user.id });
+    notify(!error ? "Жалоба отправлена." : error.code === "23505" ? "Вы уже жаловались на этот пин." : error.message);
+  } });
+  $("pin").append(like, report);
+  pinTools(db, p, user, notify);
+  if (user?.id === p.user_id) $("pin").append(make("button", { textContent: "Удалить", onclick: async () => {
+    const { error } = await db.from("posts").delete().eq("id", p.id);
+    if (error) return notify(error.message);
+    const path = p.image_url.split("/public/posts/")[1];
+    if (path) await db.storage.from("posts").remove([decodeURIComponent(path)]);
+    location.href = "profile.html";
+  } }));
+  show(check(await posts().eq("category", p.category || "").neq("id", p.id).limit(20)));
+}
+
+async function profile(user) {
+  const id = new URLSearchParams(location.search).get("id") || user.id;
+  const own = id === user?.id;
+  const me = check(await db.from("profiles").select("*").eq("id", id).maybeSingle());
+  $("name").textContent = me?.username || "Пользователь";
+  $("bio").textContent = me?.bio || "";
+  $("avatar").src = me?.avatar_url || "logo.svg";
+  $("edit").hidden = $("saved").hidden = $("logout").hidden = !own;
+  $("mine").textContent = own ? "Мои пины" : "Пины";
+  if (own) {
+    $("newname").value = me?.username || "";
+    $("newbio").value = me?.bio || "";
+    $("edit").onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const file = $("newavatar").files[0];
+        const change = { id, username: $("newname").value.trim(), bio: $("newbio").value.trim() };
+        if (file) change.avatar_url = await upload(user, file);
+        check(await db.from("profiles").upsert(change));
+        location.reload();
+      } catch (err) { notify(err.message); }
+    };
+  }
+  const count = async () => check(await db.from("pv_follows").select("follower").eq("following", id));
+  let fans = await count();
+  const info = make("p");
+  const follow = make("button", { hidden: own });
+  const draw = () => {
+    info.textContent = `Подписчиков: ${fans.length}`;
+    follow.textContent = fans.some(f => f.follower === user?.id) ? "Отписаться" : "Подписаться";
+  };
+  follow.onclick = async () => {
+    if (!user) return location.href = "login.html";
+    try {
+      check(fans.some(f => f.follower === user.id)
+        ? await db.from("pv_follows").delete().eq("follower", user.id).eq("following", id)
+        : await db.from("pv_follows").insert({ follower: user.id, following: id }));
+      fans = await count(); draw();
+    } catch (err) { notify(err.message); }
+  };
+  draw();
+  $("bio").after(info, follow);
+  const tab = async saved => {
+    $("boards").replaceChildren();
+    $("mine").className = saved ? "off" : "";
+    $("saved").className = saved ? "" : "off";
+    try {
+      if (!saved) return show(check(await posts().eq("user_id", id)));
+      const rows = check(await db.from("pv_saves").select("post_id,board").eq("user_id", user.id));
+      const open = async name => {
+        const ids = rows.filter(r => name === null || (r.board || "") === name).map(r => r.post_id);
+        show(ids.length ? check(await posts().in("id", ids)) : []);
+      };
+      const names = [...new Set(rows.map(r => r.board).filter(Boolean))];
+      $("boards").replaceChildren(...[null, ...names].map(n => make("button", { className: "off", textContent: n ?? "Все доски", onclick: () => open(n) })));
+      await open(null);
+    } catch (err) { notify(err.message); }
+  };
+  $("mine").onclick = () => tab(false);
+  $("saved").onclick = () => tab(true);
+  $("logout").onclick = async () => { await db.auth.signOut(); location.href = "index.html"; };
+  await tab(false);
+}
+
+async function ensureProfile(user) {
+  const found = check(await db.from("profiles").select("id").eq("id", user.id).maybeSingle());
+  if (!found) check(await db.from("profiles").insert({ id: user.id, username: user.user_metadata.username || user.email.split("@")[0] }));
+}
+
+function settings() {
+  for (const key of ["theme", "size"]) {
+    $(key).value = pref(key);
+    $(key).onchange = () => { pref(key, $(key).value); look(); };
+  }
+  $("newpass").onclick = async () => {
+    const { error } = await db.auth.updateUser({ password: $("pass").value });
+    notify(error ? error.message : "Пароль изменён.");
+    if (!error) $("pass").value = "";
+  };
+  $("out").onclick = async () => { await db.auth.signOut(); location.href = "login.html"; };
+}
+
+async function collage() {
+  const { data } = await posts().limit(24);
+  $("collage").replaceChildren(...(data || []).filter(p => p.media_type !== "video").map(p => make("img", { src: p.image_url, alt: "" })));
+}
+
+function login() {
+  collage().catch(() => {});
+  $("showpass").onchange = () => $("password").type = $("showpass").checked ? "text" : "password";
+  $("login").onsubmit = async e => {
+    e.preventDefault();
+    const creds = { email: $("email").value.trim(), password: $("password").value };
+    try {
+      const data = check(e.submitter.value === "up"
+        ? await db.auth.signUp({ ...creds, options: { emailRedirectTo: new URL("login.html", location.href).href, data: { username: $("username").value.trim() } } })
+        : await db.auth.signInWithPassword(creds));
+      if (!data.session) return notify("Проверь почту и подтверди регистрацию.");
+      await ensureProfile(data.user);
+      location.href = "profile.html";
+    } catch (err) { notify(err.message); }
+  };
+}
+
+try {
+  const user = check(await db.auth.getSession()).session?.user;
+  if (user) await ensureProfile(user);
+  document.body.classList.toggle("guest", !user);
+  if (!user && page !== "login" && page !== "rules") location.replace("login.html");
+  else if (user && page === "login") location.replace("index.html");
+  else await { index: home, create, pin, profile, login, settings, collage: user => collageStudio(db, user, notify) }[page]?.(user);
+} catch (err) { notify("Ошибка: " + err.message); }
