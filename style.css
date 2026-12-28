@@ -160,3 +160,79 @@ button:active,nav a:active,.gear:active,.card:active,.tile:active{transform:scal
  .boardgrid{grid-template-columns:1fr 1fr;gap:10px}
  .gear{width:38px;height:38px}
 }
+
+/* Автор */
+.owner{display:flex;align-items:center;gap:10px}
+.owner img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.owner span{display:flex;flex-direction:column}.owner small{opacity:.65}
+/* Боковое меню на компьютере */
+@media (min-width:601px){
+ header{position:fixed;left:0;top:0;bottom:0;width:76px;flex-direction:column;justify-content:flex-start;gap:28px;padding:18px 0;border-right:1px solid var(--soft);box-shadow:none;border-radius:0}
+ .logo span{display:none}
+ header nav{flex-direction:column;align-items:center;gap:16px}
+ nav a,body[data-page] nav a{background:transparent;color:var(--ink)}
+ nav a:hover{background:var(--soft)}
+ nav a[href="login.html"]{display:none}
+ main{margin-left:76px;padding:20px 28px}
+}
+/* Вкладки профиля */
+body[data-page="profile"] .chips:first-of-type button{background:none;color:var(--ink);box-shadow:none;border-radius:0;border-bottom:3px solid transparent}
+body[data-page="profile"] .chips:first-of-type button:not(.off):not(#logout){border-bottom-color:var(--ink)}
+/* Новогодняя регистрация */
+body[data-page="login"]{background:radial-gradient(circle at top,#1c2b55,#070b18 70%) fixed;color:#fff}
+body[data-page="login"] header{display:none}
+body[data-page="login"] main{margin:0}
+body[data-page="login"] .foot{display:none}
+#collage img{filter:brightness(.18)}
+.welcome{min-height:92vh}
+.welcome .box{background:rgba(255,255,255,.1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(240,205,130,.6);color:#fff}
+.welcome input{background:rgba(255,255,255,.95);color:#111}
+#login input[type=checkbox]{background:none}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}
+.welcome .tabs .off{background:rgba(255,255,255,.14);color:#fff}
+.welcome #go,.tabs button:not(.off){background:linear-gradient(135deg,#f6dc9a,#c99a3c);color:#201600}
+.slogan{font-family:Georgia,serif;font-weight:400}
+.slogan span{color:#f0cd82}.slogan small{display:block;margin-top:12px;font-size:17px}
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.snow i{position:absolute;top:-30px;font-style:normal;color:#fff;opacity:.6;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,110vh) rotate(360deg)}}
+
+/* Крупное фото без полей */
+#media img{display:block;width:100%;height:auto;max-height:92vh;min-height:0;object-fit:cover;border-radius:24px}
+/* Профиль */
+.phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;max-width:1100px;margin:0 auto 12px}
+#ptitle{font-size:34px}
+.phead .who{display:flex;align-items:center;gap:14px;text-align:left}
+.phead .who img{width:84px;height:84px}
+.pbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pbtns .gear{margin:0}
+body[data-page="profile"] .chips{justify-content:center}
+@media (max-width:700px){
+ #media{margin:0 -6px}
+ #media img,#media video{width:100%;max-height:none;border-radius:0}
+ .phead{flex-direction:column;text-align:center}
+ #ptitle{font-size:22px}
+}
+
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.people{margin:auto;width:min(92vw,380px);max-height:75vh;padding:18px;border:0;border-radius:20px;background:var(--bg);color:var(--ink)}
+.people::backdrop{background:rgba(0,0,0,.55)}
+.people .owner,.people p{margin:12px 0}
+.mini{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
+#comments .del{min-height:28px;margin-left:8px;padding:2px 10px;font-size:12px}
+.reacts{display:flex;flex-wrap:wrap;gap:6px}
+nav a[href="notifications.html"]{position:relative}
+nav a[data-count]::after{content:attr(data-count);position:absolute;top:-4px;right:-4px;min-width:18px;padding:0 4px;border-radius:9px;background:#e8002f;color:#fff;font:700 11px/18px system-ui}
+body[data-page="notifications"] nav a[href="notifications.html"]{background:var(--red);color:#fff}
+.note{padding:10px;border-radius:14px}.note.new{background:var(--soft)}
+@media (max-width:600px){nav{gap:5px}nav a,body[data-page] nav a{width:44px;height:44px}}
+
+/* Кнопки профиля и списки людей */
+.stats{justify-content:center}
+.stats button.second{min-height:36px;padding:6px 14px;font-size:13px;border:1px solid rgba(128,128,128,.3);border-radius:12px;background:var(--soft);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.stats button.second:hover{border-color:var(--red)}
+.stats small{width:100%;text-align:center;opacity:.7}
+.people .owner{padding:8px 10px;margin:8px 0;border-radius:14px;background:var(--soft)}
+.people .owner img{width:36px!important;height:36px!important;flex:none;border-radius:50%;object-fit:cover}
+.people h2{text-align:center}
+.people>button{width:100%;min-height:40px}

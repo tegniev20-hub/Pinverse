@@ -15,8 +15,8 @@ export async function profileStats(db, user, id, posts, show, notify) {
       const a = make("a", { className: "owner", href: `profile.html?id=${p.id}` });
       const mutual = mine.includes(p.id) && fans.includes(p.id);
       const text = make("span");
-      text.append(make("b", { textContent: p.pv_handle ? "@" + p.pv_handle : p.username }), make("small", { textContent: mutual ? "Взаимная подписка" : p.username }));
-      a.append(make("img", { src: p.avatar_url || "logo.svg", alt: "" }), text);
+      text.append(make("b", { textContent: p.pv_handle ? "@" + p.pv_handle : p.username }), make("small", { textContent: mutual ? "🤝 Взаимная подписка" : "✨ " + (p.username || "") }));
+      a.append(make("img", { width: 36, height: 36, src: p.avatar_url || "logo.svg", alt: "" }), text);
       return a;
     }), ...(rows.length ? [] : [make("p", { textContent: "Пока никого." })]),
       make("button", { textContent: "Закрыть", onclick: () => box.close() }));
@@ -29,10 +29,10 @@ export async function profileStats(db, user, id, posts, show, notify) {
     const liked = check(await db.from("pv_likes").select("post_id").eq("user_id", id)).map(r => r.post_id);
     const stat = (text, n, fn) => make("button", { type: "button", className: "second", textContent: `${n} ${text}`, onclick: async () => { try { await fn(); } catch (e) { notify(e.message); } } });
     const items = [
-      stat("пинов", own.length, () => show(own)),
-      stat("подписчиков", fans.length, () => people("Подписчики", fans)),
-      stat("подписок", subs.length, () => people("Подписки", subs)),
-      stat("понравилось", liked.length, async () => show(liked.length ? check(await posts().in("id", liked)) : [])),
+      stat("📌 пинов", own.length, () => show(own)),
+      stat("👥 подписчиков", fans.length, () => people("Подписчики", fans)),
+      stat("➕ подписок", subs.length, () => people("Подписки", subs)),
+      stat("❤️ понравилось", liked.length, async () => show(liked.length ? check(await posts().in("id", liked)) : [])),
       make("small", { textContent: `Получено лайков: ${got}` })];
     if (user?.id !== id) {
       const on = fans.includes(user?.id);

@@ -3,6 +3,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { pinTools } from "./tools.js";
 import { collageStudio } from "./collage.js";
 import { profileStats, saveToggle } from "./social.js";
+import { reactions, bell, inbox } from "./notifications.js";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -144,6 +145,7 @@ async function pin(user) {
     notify(!error ? "Жалоба отправлена." : error.code === "23505" ? "Вы уже жаловались на этот пин." : error.message);
   } });
   $("pin").append(like, report);
+  await reactions(db, p, user, notify);
   pinTools(db, p, user, notify);
   await saveToggle(db, p, user, save, board, notify);
   if (user?.id === p.user_id) $("pin").append(make("button", { textContent: "Удалить", onclick: async () => {
@@ -317,10 +319,11 @@ function login() {
 try {
   const user = check(await db.auth.getSession()).session?.user;
   if (user) await ensureProfile(user);
+  if (user) bell(db, user).catch(() => {});
   document.body.classList.toggle("guest", !user);
   if (!user && page !== "login" && page !== "rules") location.replace("login.html");
   else if (user && page === "login") location.replace("index.html");
   else if (user && page !== "welcome" && page !== "rules" &&
     !check(await db.from("profiles").select("pv_handle").eq("id", user.id).maybeSingle())?.pv_handle) location.replace("welcome.html");
-  else await { index: home, create, pin, profile, login, settings, welcome, collage: user => collageStudio(db, user, notify) }[page]?.(user);
+  else await { index: home, create, pin, profile, login, notifications: user => inbox(db, user, notify), settings, welcome, collage: user => collageStudio(db, user, notify) }[page]?.(user);
 } catch (err) { notify("Ошибка: " + err.message); }
