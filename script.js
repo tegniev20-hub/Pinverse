@@ -2,12 +2,13 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 import { pinTools } from "./tools.js";
 import { collageStudio } from "./collage.js";
+import { profileStats, saveToggle } from "./social.js";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
 const CATS = ["Дизайн", "Автомобили", "Архитектура", "Мода", "Природа", "Технологии", "Цитаты", "Животные", "Города", "Горы", "Юмор", "Еда", "Спорт", "Путешествия", "Музыка", "Искусство"];
 const pref = (key, value) => { try { if (value !== undefined) localStorage.setItem(key, value); return localStorage.getItem(key) || ""; } catch { return value || ""; } };
-const look = () => { document.documentElement.dataset.theme = pref("theme"); document.documentElement.dataset.size = pref("size"); };
+const look = () => { document.documentElement.dataset.theme = pref("theme") || "light"; document.documentElement.dataset.size = pref("size"); };
 look();
 const notify = text => $("message").textContent = text;
 const check = ({ data, error }) => { if (error) throw error; return data; };
@@ -85,17 +86,27 @@ async function pin(user) {
     const { error } = await db.from("pv_saves").upsert({ user_id: user.id, post_id: String(p.id), board: board.value.trim() });
     error ? notify(error.message) : save.textContent = "Сохранено ✓";
   };
-  const author = check(await db.from("profiles").select("username,pv_handle").eq("id", p.user_id).maybeSingle());
+  const author = check(await db.from("profiles").select("username,pv_handle,avatar_url").eq("id", p.user_id).maybeSingle());
   $("media").append(media(p, true));
-  $("pin").append(make("h1", { textContent: p.title || "Без названия" }),
-    make("a", { className: "author", href: `profile.html?id=${p.user_id}`, textContent: "Автор: " + (author?.username || "пользователь") + (author?.pv_handle ? " @" + author.pv_handle : "") }), board, save);
+  const owner = make("a", { className: "owner", href: `profile.html?id=${p.user_id}` });
+  const nick = make("span");
+  nick.append(make("b", { textContent: author?.pv_handle ? "@" + author.pv_handle : author?.username || "пользователь" }), make("small", { textContent: author?.pv_handle ? author.username : "" }));
+  owner.append(make("img", { src: author?.avatar_url || "logo.svg", alt: "" }), nick);
+  $("pin").append(owner, make("h1", { textContent: p.title || "Без названия" }),
+    board, save);
   const comments = async () => {
     const list = check(await db.from("pv_comments").select("*").eq("post_id", String(p.id)).order("created_at"));
     const ids = [...new Set(list.map(c => c.user_id))];
-    const names = ids.length ? check(await db.from("profiles").select("id,username").in("id", ids)) : [];
+    const names = ids.length ? check(await db.from("profiles").select("id,username,avatar_url").in("id", ids)) : [];
+    $("ccount").textContent = list.length;
     $("comments").replaceChildren(...list.map(c => {
       const row = make("p");
       row.append(make("a", { className: "author", href: `profile.html?id=${c.user_id}`, textContent: (names.find(n => n.id === c.user_id)?.username || "пользователь") + ": " }), c.body);
+      row.prepend(make("img", { className: "mini", alt: "", src: names.find(n => n.id === c.user_id)?.avatar_url || "logo.svg" }));
+      if (c.user_id === user?.id) row.append(make("button", { type: "button", className: "second del", textContent: "Удалить", onclick: async () => {
+        const { error } = await db.from("pv_comments").delete().eq("id", c.id);
+        error ? notify(error.message) : await comments();
+      } }));
       return row;
     }));
   };
@@ -134,6 +145,7 @@ async function pin(user) {
   } });
   $("pin").append(like, report);
   pinTools(db, p, user, notify);
+  await saveToggle(db, p, user, save, board, notify);
   if (user?.id === p.user_id) $("pin").append(make("button", { textContent: "Удалить", onclick: async () => {
     const { error } = await db.from("posts").delete().eq("id", p.id);
     if (error) return notify(error.message);
@@ -153,7 +165,17 @@ async function profile(user) {
   $("bio").textContent = me?.bio || "";
   $("avatar").src = me?.avatar_url || "logo.svg";
   $("gear").hidden = $("boardsbtn").hidden = !own;
-  $("edit").hidden = $("saved").hidden = $("logout").hidden = !own;
+  $("editbtn").hidden = !own;
+  $("editbtn").onclick = () => $("edit").hidden = !$("edit").hidden;
+  $("ptitle").textContent = own ? "Ваши сохранённые идеи" : "Профиль";
+  $("shareme").onclick = async () => {
+    const url = new URL(`profile.html?id=${id}`, location.href).href;
+    try {
+      if (navigator.share) await navigator.share({ title: "PINVERSE", url });
+      else { await navigator.clipboard.writeText(url); notify("Ссылка на профиль скопирована."); }
+    } catch (err) { if (err.name !== "AbortError") notify(url); }
+  };
+  $("saved").hidden = $("logout").hidden = !own;
   $("mine").textContent = own ? "Мои пины" : "Пины";
   if (own) {
     $("newname").value = me?.username || "";
@@ -169,25 +191,7 @@ async function profile(user) {
       } catch (err) { notify(err.message); }
     };
   }
-  const count = async () => check(await db.from("pv_follows").select("follower").eq("following", id));
-  let fans = await count();
-  const info = make("p");
-  const follow = make("button", { hidden: own });
-  const draw = () => {
-    info.textContent = `Подписчиков: ${fans.length}`;
-    follow.textContent = fans.some(f => f.follower === user?.id) ? "Отписаться" : "Подписаться";
-  };
-  follow.onclick = async () => {
-    if (!user) return location.href = "login.html";
-    try {
-      check(fans.some(f => f.follower === user.id)
-        ? await db.from("pv_follows").delete().eq("follower", user.id).eq("following", id)
-        : await db.from("pv_follows").insert({ follower: user.id, following: id }));
-      fans = await count(); draw();
-    } catch (err) { notify(err.message); }
-  };
-  draw();
-  $("bio").after(info, follow);
+  await profileStats(db, user, id, posts, show, notify);
   const tab = async saved => {
     $("feed").className = "feed";
     $("boardsbtn").className = "off";
@@ -240,7 +244,7 @@ async function ensureProfile(user) {
 
 function settings() {
   for (const key of ["theme", "size"]) {
-    $(key).value = pref(key);
+    $(key).value = pref(key) || (key === "theme" ? "light" : "");
     $(key).onchange = () => { pref(key, $(key).value); look(); };
   }
   $("newpass").onclick = async () => {
@@ -274,18 +278,39 @@ async function welcome(user) {
 
 function login() {
   collage().catch(() => {});
+  let up = !pref("known");
+  const mode = value => {
+    up = value;
+    $("tab-up").className = up ? "" : "off";
+    $("tab-in").className = up ? "off" : "";
+    $("username").hidden = !up;
+    $("go").textContent = up ? "Создать аккаунт" : "Войти";
+    $("password").autocomplete = up ? "new-password" : "current-password";
+    notify("");
+  };
+  $("tab-up").onclick = () => mode(true);
+  $("tab-in").onclick = () => mode(false);
   $("showpass").onchange = () => $("password").type = $("showpass").checked ? "text" : "password";
+  mode(up);
   $("login").onsubmit = async e => {
     e.preventDefault();
-    const creds = { email: $("email").value.trim(), password: $("password").value };
+    const creds = { email: $("email").value.trim().toLowerCase(), password: $("password").value };
+    $("go").disabled = true;
     try {
-      const data = check(e.submitter.value === "up"
-        ? await db.auth.signUp({ ...creds, options: { emailRedirectTo: new URL("login.html", location.href).href, data: { username: $("username").value.trim() } } })
+      const data = check(up
+        ? await db.auth.signUp({ ...creds, options: { data: { username: $("username").value.trim() } } })
         : await db.auth.signInWithPassword(creds));
-      if (!data.session) return notify("Проверь почту и подтверди регистрацию.");
+      if (!data.session) return notify("Проверьте почту и подтвердите регистрацию.");
+      pref("known", "1");
       await ensureProfile(data.user);
       location.href = "profile.html";
-    } catch (err) { notify(err.message); }
+    } catch (err) {
+      const m = err.message;
+      if (/already registered/i.test(m)) { mode(false); notify("Такой аккаунт уже есть. Введите пароль и нажмите «Войти»."); }
+      else if (/invalid login/i.test(m)) notify("Неверная почта или пароль.");
+      else if (/not confirmed/i.test(m)) notify("Почта не подтверждена. Напишите владельцу сайта.");
+      else notify("Ошибка: " + m);
+    } finally { $("go").disabled = false; }
   };
 }
 
