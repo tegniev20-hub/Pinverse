@@ -157,7 +157,17 @@ async function profile(user) {
   $("bio").textContent = me?.bio || "";
   $("avatar").src = me?.avatar_url || "logo.svg";
   $("gear").hidden = $("boardsbtn").hidden = !own;
-  $("edit").hidden = $("saved").hidden = $("logout").hidden = !own;
+  $("editbtn").hidden = !own;
+  $("editbtn").onclick = () => $("edit").hidden = !$("edit").hidden;
+  $("ptitle").textContent = own ? "Ваши сохранённые идеи" : "Профиль";
+  $("shareme").onclick = async () => {
+    const url = new URL(`profile.html?id=${id}`, location.href).href;
+    try {
+      if (navigator.share) await navigator.share({ title: "PINVERSE", url });
+      else { await navigator.clipboard.writeText(url); notify("Ссылка на профиль скопирована."); }
+    } catch (err) { if (err.name !== "AbortError") notify(url); }
+  };
+  $("saved").hidden = $("logout").hidden = !own;
   $("mine").textContent = own ? "Мои пины" : "Пины";
   if (own) {
     $("newname").value = me?.username || "";
@@ -175,10 +185,11 @@ async function profile(user) {
   }
   const count = async () => check(await db.from("pv_follows").select("follower").eq("following", id));
   let fans = await count();
+  const subs = check(await db.from("pv_follows").select("following").eq("follower", id)).length;
   const info = make("p");
   const follow = make("button", { hidden: own });
   const draw = () => {
-    info.textContent = `Подписчиков: ${fans.length}`;
+    info.textContent = `Подписчиков: ${fans.length} · Подписок: ${subs}`;
     follow.textContent = fans.some(f => f.follower === user?.id) ? "Отписаться" : "Подписаться";
   };
   follow.onclick = async () => {

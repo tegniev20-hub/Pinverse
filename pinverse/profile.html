@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PINVERSE — Профиль</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body data-page="profile">
 <header>
@@ -14,8 +14,9 @@
 </header>
 <main>
 <p id="message" role="status"></p>
-<a id="gear" class="gear" href="settings.html" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 3-1.8 1.6v1.8l1.8 1.6-1.7 3-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-3L6 11.9v-1.8L4.2 8.5l1.7-3 2.3.8 1.6-.9z"/></svg></a>
-<div class="who"><img id="avatar" alt=""><h1 id="name"></h1><p id="bio"></p></div>
+<div class="phead"><h1 id="ptitle">Профиль</h1>
+<div class="who"><img id="avatar" alt=""><div><h2 id="name"></h2><p id="bio"></p></div></div>
+<div class="pbtns"><button id="shareme" class="second">Поделиться профилем</button><button id="editbtn" class="second" hidden>Изменить</button><a id="gear" class="gear" href="settings.html" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 3-1.8 1.6v1.8l1.8 1.6-1.7 3-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-3L6 11.9v-1.8L4.2 8.5l1.7-3 2.3.8 1.6-.9z"/></svg></a></div></div>
 <form id="edit" class="box" hidden><input id="newname" placeholder="Имя" maxlength="30" required>
 <input id="newbio" placeholder="О себе" maxlength="200"><label>Фото профиля <input id="newavatar" type="file" accept="image/*"></label><button>Сохранить профиль</button></form>
 <div class="chips"><button id="mine">Мои пины</button><button id="boardsbtn" class="off">Доски</button><button id="saved">Сохранённое</button><button id="logout">Выйти</button></div>
@@ -23,6 +24,6 @@
 <section id="feed" class="feed"></section>
 <p class="foot"><a href="rules.html">Правила и конфиденциальность</a></p>
 </main>
-<script type="module" src="script.js"></script>
+<script type="module" src="script.js?v=9"></script>
 </body>
 </html>

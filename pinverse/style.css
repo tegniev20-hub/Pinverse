@@ -196,3 +196,20 @@ body[data-page="login"] .foot{display:none}
 .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 .snow i{position:absolute;top:-30px;font-style:normal;color:#fff;opacity:.6;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(30px,110vh) rotate(360deg)}}
+
+/* Крупное фото без полей */
+#media img{display:block;width:100%;height:auto;max-height:92vh;min-height:0;object-fit:cover;border-radius:24px}
+/* Профиль */
+.phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;max-width:1100px;margin:0 auto 12px}
+#ptitle{font-size:34px}
+.phead .who{display:flex;align-items:center;gap:14px;text-align:left}
+.phead .who img{width:84px;height:84px}
+.pbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pbtns .gear{margin:0}
+body[data-page="profile"] .chips{justify-content:center}
+@media (max-width:700px){
+ #media{margin:0 -6px}
+ #media img,#media video{width:100%;max-height:none;border-radius:0}
+ .phead{flex-direction:column;text-align:center}
+ #ptitle{font-size:22px}
+}
