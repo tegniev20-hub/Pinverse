@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PINVERSE — Профиль</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="profile">
+<header>
+<a class="logo" href="index.html"><img src="logo.svg" alt=""><span>PINVERSE</span></a>
+<nav><a href="index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M10 20.5V15h4v5.5"/></svg></a><a href="index.html#search" aria-label="Поиск" title="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a><a href="create.html" aria-label="Создать" title="Создать"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg></a><a href="collage.html" aria-label="Коллаж" title="Коллаж"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="11" rx="2"/><rect x="13" y="3.5" width="7.5" height="6" rx="2"/><rect x="13" y="11.5" width="7.5" height="9" rx="2"/><rect x="3.5" y="16.5" width="7.5" height="4" rx="1.5"/></svg></a><a href="profile.html" aria-label="Профиль" title="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.7-4 3.8-6 7.5-6s6.8 2 7.5 6z"/></svg></a><a href="login.html">Войти</a></nav>
+</header>
+<main>
+<p id="message" role="status"></p>
+<a id="gear" class="gear" href="settings.html" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 3-1.8 1.6v1.8l1.8 1.6-1.7 3-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-3L6 11.9v-1.8L4.2 8.5l1.7-3 2.3.8 1.6-.9z"/></svg></a>
+<div class="who"><img id="avatar" alt=""><h1 id="name"></h1><p id="bio"></p></div>
+<form id="edit" class="box" hidden><input id="newname" placeholder="Имя" maxlength="30" required>
+<input id="newbio" placeholder="О себе" maxlength="200"><label>Фото профиля <input id="newavatar" type="file" accept="image/*"></label><button>Сохранить профиль</button></form>
+<div class="chips"><button id="mine">Мои пины</button><button id="boardsbtn" class="off">Доски</button><button id="saved">Сохранённое</button><button id="logout">Выйти</button></div>
+<div id="boards" class="chips"></div>
+<section id="feed" class="feed"></section>
+<p class="foot"><a href="rules.html">Правила и конфиденциальность</a></p>
+</main>
+<script type="module" src="script.js"></script>
+</body>
+</html>

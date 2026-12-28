@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PINVERSE — Ваше имя</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="welcome">
+<header>
+<a class="logo" href="index.html"><img src="logo.svg" alt=""><span>PINVERSE</span></a>
+<nav><a href="index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M10 20.5V15h4v5.5"/></svg></a><a href="index.html#search" aria-label="Поиск" title="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a><a href="create.html" aria-label="Создать" title="Создать"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg></a><a href="collage.html" aria-label="Коллаж" title="Коллаж"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="11" rx="2"/><rect x="13" y="3.5" width="7.5" height="6" rx="2"/><rect x="13" y="11.5" width="7.5" height="9" rx="2"/><rect x="3.5" y="16.5" width="7.5" height="4" rx="1.5"/></svg></a><a href="profile.html" aria-label="Профиль" title="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.7-4 3.8-6 7.5-6s6.8 2 7.5 6z"/></svg></a><a href="login.html">Войти</a></nav>
+</header>
+<main>
+<p id="message" role="status"></p>
+<form id="welcome" class="box"><h1>Последний шаг</h1>
+<input id="handle" placeholder="@имя_пользователя" maxlength="21" autocapitalize="none" autocomplete="off" required>
+<input id="fullname" placeholder="Ваше имя" maxlength="30" required>
+<button>Открыть PINVERSE</button></form>
+<p class="foot"><a href="rules.html">Правила и конфиденциальность</a></p>
+</main>
+<script type="module" src="script.js"></script>
+</body>
+</html>

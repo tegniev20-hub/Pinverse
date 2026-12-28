@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PINVERSE — Вход</title>
+<meta name="description" content="PINVERSE: делитесь фото и видео, собирайте идеи и создавайте коллажи.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+<header>
+<a class="logo" href="index.html"><img src="logo.svg" alt=""><span>PINVERSE</span></a>
+<nav><a href="index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M10 20.5V15h4v5.5"/></svg></a><a href="index.html#search" aria-label="Поиск" title="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a><a href="create.html" aria-label="Создать" title="Создать"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg></a><a href="collage.html" aria-label="Коллаж" title="Коллаж"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="11" rx="2"/><rect x="13" y="3.5" width="7.5" height="6" rx="2"/><rect x="13" y="11.5" width="7.5" height="9" rx="2"/><rect x="3.5" y="16.5" width="7.5" height="4" rx="1.5"/></svg></a><a href="profile.html" aria-label="Профиль" title="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.7-4 3.8-6 7.5-6s6.8 2 7.5 6z"/></svg></a><a href="login.html">Войти</a></nav>
+</header>
+<main>
+<p id="message" role="status"></p>
+<div id="collage" aria-hidden="true"></div>
+<div class="snow" aria-hidden="true"><i style="left:0%;animation-duration:7s;animation-delay:-0s;font-size:10px">❄</i><i style="left:37%;animation-duration:8s;animation-delay:-1s;font-size:14px">❄</i><i style="left:74%;animation-duration:9s;animation-delay:-2s;font-size:18px">❄</i><i style="left:11%;animation-duration:10s;animation-delay:-3s;font-size:22px">❄</i><i style="left:48%;animation-duration:11s;animation-delay:-4s;font-size:10px">❄</i><i style="left:85%;animation-duration:12s;animation-delay:-5s;font-size:14px">❄</i><i style="left:22%;animation-duration:7s;animation-delay:-6s;font-size:18px">❄</i><i style="left:59%;animation-duration:8s;animation-delay:-7s;font-size:22px">❄</i><i style="left:96%;animation-duration:9s;animation-delay:-8s;font-size:10px">❄</i><i style="left:33%;animation-duration:10s;animation-delay:-0s;font-size:14px">❄</i><i style="left:70%;animation-duration:11s;animation-delay:-1s;font-size:18px">❄</i><i style="left:7%;animation-duration:12s;animation-delay:-2s;font-size:22px">❄</i><i style="left:44%;animation-duration:7s;animation-delay:-3s;font-size:10px">❄</i><i style="left:81%;animation-duration:8s;animation-delay:-4s;font-size:14px">❄</i><i style="left:18%;animation-duration:9s;animation-delay:-5s;font-size:18px">❄</i><i style="left:55%;animation-duration:10s;animation-delay:-6s;font-size:22px">❄</i><i style="left:92%;animation-duration:11s;animation-delay:-7s;font-size:10px">❄</i><i style="left:29%;animation-duration:12s;animation-delay:-8s;font-size:14px">❄</i><i style="left:66%;animation-duration:7s;animation-delay:-0s;font-size:18px">❄</i><i style="left:3%;animation-duration:8s;animation-delay:-1s;font-size:22px">❄</i><i style="left:40%;animation-duration:9s;animation-delay:-2s;font-size:10px">❄</i><i style="left:77%;animation-duration:10s;animation-delay:-3s;font-size:14px">❄</i><i style="left:14%;animation-duration:11s;animation-delay:-4s;font-size:18px">❄</i><i style="left:51%;animation-duration:12s;animation-delay:-5s;font-size:22px">❄</i></div>
+<div class="welcome"><h2 class="slogan">С наступающим <span>2027!</span><small>Начните год с новых идей в PINVERSE</small></h2>
+<form id="login" class="box">
+<div class="tabs"><button type="button" id="tab-up">Регистрация</button><button type="button" id="tab-in">Вход</button></div>
+<input id="username" placeholder="Ваше имя" maxlength="30">
+<input id="email" type="email" placeholder="Эл. почта" autocomplete="email" autocapitalize="none" required>
+<input id="password" type="password" placeholder="Пароль" minlength="6" required>
+<label><input id="showpass" type="checkbox"> Показать пароль</label>
+<button id="go">Создать аккаунт</button>
+<a href="rules.html">Правила и конфиденциальность</a></form></div>
+</main>
+<script type="module" src="script.js"></script>
+</body>
+</html>
