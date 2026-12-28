@@ -2,6 +2,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 import { pinTools } from "./tools.js";
 import { collageStudio } from "./collage.js";
+import { profileStats, saveToggle } from "./social.js";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -96,10 +97,16 @@ async function pin(user) {
   const comments = async () => {
     const list = check(await db.from("pv_comments").select("*").eq("post_id", String(p.id)).order("created_at"));
     const ids = [...new Set(list.map(c => c.user_id))];
-    const names = ids.length ? check(await db.from("profiles").select("id,username").in("id", ids)) : [];
+    const names = ids.length ? check(await db.from("profiles").select("id,username,avatar_url").in("id", ids)) : [];
+    $("ccount").textContent = list.length;
     $("comments").replaceChildren(...list.map(c => {
       const row = make("p");
       row.append(make("a", { className: "author", href: `profile.html?id=${c.user_id}`, textContent: (names.find(n => n.id === c.user_id)?.username || "пользователь") + ": " }), c.body);
+      row.prepend(make("img", { className: "mini", alt: "", src: names.find(n => n.id === c.user_id)?.avatar_url || "logo.svg" }));
+      if (c.user_id === user?.id) row.append(make("button", { type: "button", className: "second del", textContent: "Удалить", onclick: async () => {
+        const { error } = await db.from("pv_comments").delete().eq("id", c.id);
+        error ? notify(error.message) : await comments();
+      } }));
       return row;
     }));
   };
@@ -138,6 +145,7 @@ async function pin(user) {
   } });
   $("pin").append(like, report);
   pinTools(db, p, user, notify);
+  await saveToggle(db, p, user, save, board, notify);
   if (user?.id === p.user_id) $("pin").append(make("button", { textContent: "Удалить", onclick: async () => {
     const { error } = await db.from("posts").delete().eq("id", p.id);
     if (error) return notify(error.message);
@@ -183,26 +191,7 @@ async function profile(user) {
       } catch (err) { notify(err.message); }
     };
   }
-  const count = async () => check(await db.from("pv_follows").select("follower").eq("following", id));
-  let fans = await count();
-  const subs = check(await db.from("pv_follows").select("following").eq("follower", id)).length;
-  const info = make("p");
-  const follow = make("button", { hidden: own });
-  const draw = () => {
-    info.textContent = `Подписчиков: ${fans.length} · Подписок: ${subs}`;
-    follow.textContent = fans.some(f => f.follower === user?.id) ? "Отписаться" : "Подписаться";
-  };
-  follow.onclick = async () => {
-    if (!user) return location.href = "login.html";
-    try {
-      check(fans.some(f => f.follower === user.id)
-        ? await db.from("pv_follows").delete().eq("follower", user.id).eq("following", id)
-        : await db.from("pv_follows").insert({ follower: user.id, following: id }));
-      fans = await count(); draw();
-    } catch (err) { notify(err.message); }
-  };
-  draw();
-  $("bio").after(info, follow);
+  await profileStats(db, user, id, posts, show, notify);
   const tab = async saved => {
     $("feed").className = "feed";
     $("boardsbtn").className = "off";

@@ -109,3 +109,7 @@ create policy pv_collages_own on public.pv_collages to authenticated using (user
 
 alter table public.profiles add column if not exists pv_handle text;
 create unique index if not exists profiles_pv_handle_key on public.profiles (pv_handle);
+
+grant delete on public.pv_comments to authenticated;
+drop policy if exists pv_comments_del on public.pv_comments;
+create policy pv_comments_del on public.pv_comments for delete to authenticated using (user_id = auth.uid());
