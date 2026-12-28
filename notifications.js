@@ -3,14 +3,14 @@ export function reactions(db, p, user, notify) {
   const bar = document.createElement("div");
   bar.className = "reacts";
   document.getElementById("pin").append(bar);
-  const kinds = { love: "😍 Love", fire: "🔥 Fire", interesting: "🤔 Interesting", wow: "😮 Wow" };
+  const kinds = { love: "😍", fire: "🔥", interesting: "🤔", wow: "😮" };
   const draw = async () => {
     const { data, error } = await db.from("pv_reactions").select("user_id,kind").eq("post_id", String(p.id));
     if (error) return notify(error.message);
     const mine = data.find(r => r.user_id === user?.id)?.kind;
     bar.replaceChildren(...Object.entries(kinds).map(([kind, label]) => Object.assign(document.createElement("button"), {
       type: "button", className: mine === kind ? "" : "second",
-      textContent: `${label} ${data.filter(r => r.kind === kind).length}`,
+      textContent: `${label} ${data.filter(r => r.kind === kind).length || ""}`.trim(), title: kind,
       onclick: async () => {
         if (!user) return location.href = "login.html";
         const res = mine === kind

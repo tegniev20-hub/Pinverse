@@ -236,3 +236,34 @@ body[data-page="notifications"] nav a[href="notifications.html"]{background:var(
 .people .owner img{width:36px!important;height:36px!important;flex:none;border-radius:50%;object-fit:cover}
 .people h2{text-align:center}
 .people>button{width:100%;min-height:40px}
+
+/* Профиль: всё по центру */
+.phead{flex-direction:column;justify-content:center;text-align:center;gap:14px;max-width:460px;margin:0 auto 16px}
+#ptitle{font-size:22px}
+.phead .who{flex-direction:column;gap:8px;width:100%;text-align:center}
+.phead .who img{width:104px;height:104px;flex:none;border-radius:50%;object-fit:cover}
+.phead .who>div{width:100%}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.stats button.second{display:flex;flex-direction:column;gap:2px;padding:9px 2px;min-width:0;box-shadow:none;border:0;border-radius:14px}
+.stats button b{font-size:17px}.stats button span{font-size:11px;font-weight:500;opacity:.75}
+.stats small,.stats>button:not(.second){grid-column:1/-1}
+.pbtns{justify-content:center;flex-wrap:nowrap}
+.pbtns button{box-shadow:none;white-space:nowrap}
+body[data-page="profile"] #logout{display:none}
+body[data-page="profile"] .chips{justify-content:center;flex-wrap:nowrap}
+body[data-page="profile"] .chips button{flex:0 0 auto}
+/* Пин */
+#pin .owner{justify-content:flex-start;background:none;box-shadow:none;padding:0;min-height:0;text-align:left}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.actions .reacts{display:contents}
+#pin .actions button{width:auto;min-height:40px;padding:6px 14px;font-size:15px;box-shadow:none;background:var(--soft);color:var(--ink);border:2px solid transparent}
+#pin .actions .reacts button:not(.second){border-color:var(--red)}
+#pin button{box-shadow:none;background:var(--red)}
+#pin button.second,#pin .tools button{background:var(--soft);color:var(--ink)}
+#pin button.report{background:none;color:var(--ink);opacity:.6;font-weight:500;text-decoration:underline}
+/* Комментарии */
+#comments .author{display:inline;min-height:0;padding:0;margin-right:4px;background:none;box-shadow:none;border-radius:0}
+#comments p{padding:4px 0;overflow-wrap:anywhere}
+#comments .del{background:none;color:var(--ink);opacity:.6;box-shadow:none;text-decoration:underline}
+body[data-page="profile"] .chips button{box-shadow:none}
+#pin>button:last-of-type:not(.report){background:var(--soft);color:var(--red)}

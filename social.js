@@ -27,12 +27,12 @@ export async function profileStats(db, user, id, posts, show, notify) {
     const own = check(await posts().eq("user_id", id));
     const got = own.length ? check(await db.from("pv_likes").select("post_id").in("post_id", own.map(p => String(p.id)))).length : 0;
     const liked = check(await db.from("pv_likes").select("post_id").eq("user_id", id)).map(r => r.post_id);
-    const stat = (text, n, fn) => make("button", { type: "button", className: "second", textContent: `${n} ${text}`, onclick: async () => { try { await fn(); } catch (e) { notify(e.message); } } });
+    const stat = (text, n, fn) => { const b = make("button", { type: "button", className: "second", onclick: async () => { try { await fn(); } catch (e) { notify(e.message); } } }); b.append(make("b", { textContent: n }), make("span", { textContent: text })); return b; };
     const items = [
-      stat("📌 пинов", own.length, () => show(own)),
-      stat("👥 подписчиков", fans.length, () => people("Подписчики", fans)),
-      stat("➕ подписок", subs.length, () => people("Подписки", subs)),
-      stat("❤️ понравилось", liked.length, async () => show(liked.length ? check(await posts().in("id", liked)) : [])),
+      stat("пинов", own.length, () => show(own)),
+      stat("подписчиков", fans.length, () => people("Подписчики", fans)),
+      stat("подписок", subs.length, () => people("Подписки", subs)),
+      stat("нравится", liked.length, async () => show(liked.length ? check(await posts().in("id", liked)) : [])),
       make("small", { textContent: `Получено лайков: ${got}` })];
     if (user?.id !== id) {
       const on = fans.includes(user?.id);

@@ -146,7 +146,12 @@ async function pin(user) {
   } });
   $("pin").append(like, report);
   await reactions(db, p, user, notify);
+  const row = make("div", { className: "actions" });
+  row.append(like, $("pin").querySelector(".reacts"));
+  owner.after($("pin").querySelector("h1"), board, save, row);
+  report.className = "report";
   pinTools(db, p, user, notify);
+  if (user?.id !== p.user_id) $("pin").append(report); else report.remove();
   await saveToggle(db, p, user, save, board, notify);
   if (user?.id === p.user_id) $("pin").append(make("button", { textContent: "Удалить", onclick: async () => {
     const { error } = await db.from("posts").delete().eq("id", p.id);
