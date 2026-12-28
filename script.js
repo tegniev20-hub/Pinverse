@@ -47,6 +47,9 @@ async function home(user) {
   };
   $("cats").append(...["Все", ...(user ? ["Подписки"] : []), ...CATS].map(c => make("button", { textContent: c, onclick: () => { cat = c; draw(); } })));
   $("search").oninput = draw;
+  const focus = () => { if (location.hash === "#search") $("search").focus(); };
+  window.addEventListener("hashchange", focus);
+  focus();
   draw();
 }
 
@@ -149,6 +152,7 @@ async function profile(user) {
   if (me?.pv_handle) $("name").after(make("p", { textContent: "@" + me.pv_handle }));
   $("bio").textContent = me?.bio || "";
   $("avatar").src = me?.avatar_url || "logo.svg";
+  $("gear").hidden = $("boardsbtn").hidden = !own;
   $("edit").hidden = $("saved").hidden = $("logout").hidden = !own;
   $("mine").textContent = own ? "Мои пины" : "Пины";
   if (own) {
@@ -185,6 +189,8 @@ async function profile(user) {
   draw();
   $("bio").after(info, follow);
   const tab = async saved => {
+    $("feed").className = "feed";
+    $("boardsbtn").className = "off";
     $("boards").replaceChildren();
     $("mine").className = saved ? "off" : "";
     $("saved").className = saved ? "" : "off";
@@ -202,6 +208,27 @@ async function profile(user) {
   };
   $("mine").onclick = () => tab(false);
   $("saved").onclick = () => tab(true);
+  $("boardsbtn").onclick = async () => {
+    try {
+      const rows = check(await db.from("pv_saves").select("post_id,board").eq("user_id", user.id));
+      const pins = rows.length ? check(await posts().in("id", rows.map(r => r.post_id))) : [];
+      $("boards").replaceChildren();
+      $("mine").className = $("saved").className = "off";
+      $("boardsbtn").className = "";
+      const names = [...new Set(rows.map(r => r.board || "Без доски"))];
+      $("feed").className = "boardgrid";
+      $("feed").replaceChildren(...names.map(name => {
+        const ids = rows.filter(r => (r.board || "Без доски") === name).map(r => String(r.post_id));
+        const list = pins.filter(p => ids.includes(String(p.id)));
+        const cover = make("div", { className: "cover" });
+        cover.append(...list.slice(0, 3).map(p => media(p)));
+        const tile = make("button", { type: "button", className: "tile", onclick: () => { $("feed").className = "feed"; show(list); } });
+        tile.append(cover, make("b", { textContent: name }), make("small", { textContent: `Пинов: ${list.length}` }));
+        return tile;
+      }));
+      if (!names.length) $("feed").textContent = "Досок пока нет. Откройте пин, напишите название доски и нажмите «Сохранить».";
+    } catch (err) { notify(err.message); }
+  };
   $("logout").onclick = async () => { await db.auth.signOut(); location.href = "index.html"; };
   await tab(false);
 }

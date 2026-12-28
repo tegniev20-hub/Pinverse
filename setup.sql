@@ -106,3 +106,6 @@ alter table public.pv_collages enable row level security;
 grant select, insert, update, delete on public.pv_collages to authenticated;
 drop policy if exists pv_collages_own on public.pv_collages;
 create policy pv_collages_own on public.pv_collages to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+alter table public.profiles add column if not exists pv_handle text;
+create unique index if not exists profiles_pv_handle_key on public.profiles (pv_handle);
