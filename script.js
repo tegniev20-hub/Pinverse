@@ -34,6 +34,10 @@ const posts = () => db.from("posts").select("*").order("created_at", { ascending
 
 async function home(user) {
   const all = check(await posts().limit(100));
+  for (let i = all.length - 1; i > 0; i--) {
+    const k = Math.floor(Math.random() * (i + 1));
+    [all[i], all[k]] = [all[k], all[i]];
+  }
   let cat = "Все";
   const follows = user ? check(await db.from("pv_follows").select("following").eq("follower", user.id)).map(f => f.following) : [];
   const draw = () => {
@@ -78,10 +82,10 @@ async function pin(user) {
     const { error } = await db.from("pv_saves").upsert({ user_id: user.id, post_id: String(p.id), board: board.value.trim() });
     error ? notify(error.message) : save.textContent = "Сохранено ✓";
   };
-  const author = check(await db.from("profiles").select("username").eq("id", p.user_id).maybeSingle());
+  const author = check(await db.from("profiles").select("username,pv_handle").eq("id", p.user_id).maybeSingle());
   $("media").append(media(p, true));
   $("pin").append(make("h1", { textContent: p.title || "Без названия" }),
-    make("a", { className: "author", href: `profile.html?id=${p.user_id}`, textContent: "Автор: " + (author?.username || "пользователь") }), board, save);
+    make("a", { className: "author", href: `profile.html?id=${p.user_id}`, textContent: "Автор: " + (author?.username || "пользователь") + (author?.pv_handle ? " @" + author.pv_handle : "") }), board, save);
   const comments = async () => {
     const list = check(await db.from("pv_comments").select("*").eq("post_id", String(p.id)).order("created_at"));
     const ids = [...new Set(list.map(c => c.user_id))];
@@ -142,6 +146,7 @@ async function profile(user) {
   const own = id === user?.id;
   const me = check(await db.from("profiles").select("*").eq("id", id).maybeSingle());
   $("name").textContent = me?.username || "Пользователь";
+  if (me?.pv_handle) $("name").after(make("p", { textContent: "@" + me.pv_handle }));
   $("bio").textContent = me?.bio || "";
   $("avatar").src = me?.avatar_url || "logo.svg";
   $("edit").hidden = $("saved").hidden = $("logout").hidden = !own;
@@ -224,6 +229,22 @@ async function collage() {
   $("collage").replaceChildren(...(data || []).filter(p => p.media_type !== "video").map(p => make("img", { src: p.image_url, alt: "" })));
 }
 
+async function welcome(user) {
+  const me = check(await db.from("profiles").select("*").eq("id", user.id).maybeSingle());
+  if (me?.pv_handle) return location.replace("index.html");
+  $("fullname").value = me?.username || "";
+  $("welcome").onsubmit = async e => {
+    e.preventDefault();
+    const handle = $("handle").value.trim().replace(/^@/, "").toLowerCase();
+    const name = $("fullname").value.trim();
+    if (!/^[a-z0-9_.]{3,20}$/.test(handle)) return notify("Имя пользователя: 3–20 символов, латинские буквы, цифры, точка или _.");
+    if (!name) return notify("Напишите своё имя.");
+    const { error } = await db.from("profiles").upsert({ id: user.id, username: name, pv_handle: handle });
+    if (!error) return location.replace("index.html");
+    notify(error.message.includes("pv_handle") ? "Это имя уже занято, выберите другое." : error.message);
+  };
+}
+
 function login() {
   collage().catch(() => {});
   $("showpass").onchange = () => $("password").type = $("showpass").checked ? "text" : "password";
@@ -247,5 +268,7 @@ try {
   document.body.classList.toggle("guest", !user);
   if (!user && page !== "login" && page !== "rules") location.replace("login.html");
   else if (user && page === "login") location.replace("index.html");
-  else await { index: home, create, pin, profile, login, settings, collage: user => collageStudio(db, user, notify) }[page]?.(user);
+  else if (user && page !== "welcome" && page !== "rules" &&
+    !check(await db.from("profiles").select("pv_handle").eq("id", user.id).maybeSingle())?.pv_handle) location.replace("welcome.html");
+  else await { index: home, create, pin, profile, login, settings, welcome, collage: user => collageStudio(db, user, notify) }[page]?.(user);
 } catch (err) { notify("Ошибка: " + err.message); }
