@@ -5,20 +5,20 @@ import { collageStudio } from "./collage.js";
 import { profileStats, saveToggle } from "./social.js";
 import { reactions, bell, inbox } from "./notifications.js";
 import { musicPicker, clip } from "./music.js";
-import { autoSound } from "./player.js";
+import { autoSound, viewer } from "./player.js";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
 const CATS = ["Дизайн", "Автомобили", "Архитектура", "Мода", "Природа", "Технологии", "Цитаты", "Животные", "Города", "Горы", "Юмор", "Еда", "Спорт", "Путешествия", "Музыка", "Искусство"];
 const pref = (key, value) => { try { if (value !== undefined) localStorage.setItem(key, value); return localStorage.getItem(key) || ""; } catch { return value || ""; } };
-const look = () => { document.documentElement.dataset.theme = pref("theme") || "light"; document.documentElement.dataset.size = pref("size"); document.documentElement.dataset.accent = pref("accent"); };
+const look = () => { document.documentElement.dataset.theme = pref("theme") || "light"; document.documentElement.dataset.size = pref("size"); };
 look();
 const notify = text => $("message").textContent = text;
 const check = ({ data, error }) => { if (error) throw error; return data; };
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
 const media = (p, full) => p.media_type === "video"
-  ? make("video", { src: p.image_url.startsWith("blob:") ? p.image_url : p.image_url + "#t=0.1", controls: !!full, muted: !full, playsInline: true, preload: "metadata" })
+  ? make("video", { src: p.image_url.startsWith("blob:") ? p.image_url : p.image_url + "#t=0.1", controls: !!full, muted: !full, playsInline: true, preload: !full && pref("saver") === "on" ? "none" : "metadata" })
   : make("img", { src: p.image_url, alt: p.title || "", loading: "lazy" });
 async function upload(user, file) {
   const path = `${user.id}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
@@ -94,7 +94,8 @@ async function pin(user) {
   const author = check(await db.from("profiles").select("username,pv_handle,avatar_url").eq("id", p.user_id).maybeSingle());
   $("media").append(media(p, true));
   if (p.audio_url) $("media").append(clip(make("audio", { src: p.audio_url, controls: true, preload: "metadata" })));
-  autoSound($("media"), pref("autosound") !== "off");
+  autoSound($("media"), pref("autosound") !== "off" && pref("saver") !== "on");
+  if (p.media_type !== "video") viewer($("media"), p);
   const owner = make("a", { className: "owner", href: `profile.html?id=${p.user_id}` });
   const nick = make("span");
   nick.append(make("b", { textContent: author?.pv_handle ? "@" + author.pv_handle : author?.username || "пользователь" }), make("small", { textContent: author?.pv_handle ? author.username : "" }));
@@ -256,7 +257,7 @@ async function ensureProfile(user) {
 }
 
 function settings() {
-  for (const key of ["theme", "size", "accent", "autosound"]) {
+  for (const key of ["theme", "size", "autosound", "saver"]) {
     $(key).value = pref(key) || (key === "theme" ? "light" : "");
     $(key).onchange = () => { pref(key, $(key).value); look(); };
   }

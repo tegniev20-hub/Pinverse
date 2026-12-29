@@ -24,3 +24,16 @@ export function autoSound(box, enabled) {
   box.addEventListener("click", () => set(!on));
   set(enabled);
 }
+
+// Мягкий фон из самого фото и просмотр на весь экран
+export function viewer(box, p) {
+  box.style.setProperty("--photo", `url("${p.image_url.replace(/"/g, "%22")}")`);
+  box.classList.add("ambient");
+  const full = Object.assign(document.createElement("dialog"), { className: "full" });
+  full.append(Object.assign(document.createElement("img"), { src: p.image_url, alt: p.title || "" }));
+  full.onclick = () => full.close();
+  const open = Object.assign(document.createElement("button"), { type: "button", className: "expand", textContent: "⛶ На весь экран" });
+  open.onclick = e => { e.stopPropagation(); full.showModal(); };
+  box.append(open);
+  document.body.append(full);
+}
