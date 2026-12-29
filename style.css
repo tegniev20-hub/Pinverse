@@ -371,3 +371,26 @@ body[data-page="login"] #message{order:2;max-width:380px;color:#ff9aa8}
 @media (max-width:600px){body[data-page="profile"] #editbtn::before{content:"";display:block;width:25px;height:25px;margin:auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020l1-4L16%205l3%203L8%2019zM14%207l3%203%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020l1-4L16%205l3%203L8%2019zM14%207l3%203%27/%3E%3C/svg%3E") center/contain no-repeat}}
 @media (max-width:600px){body[data-page="profile"] #shareme::before{content:"";display:block;width:25px;height:25px;margin:auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%205l6%206-6%206v-4c-5%200-8%202-10%206%200-6%203-10%2010-10z%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%205l6%206-6%206v-4c-5%200-8%202-10%206%200-6%203-10%2010-10z%27/%3E%3C/svg%3E") center/contain no-repeat}}
 @media (max-width:600px){.pbtns #editbtn{order:-1}}
+
+/* Минимализм */
+body:not([data-page="login"]){background:var(--bg)}
+.phead .who img{box-shadow:none}
+.stats{grid-template-columns:repeat(3,1fr)}
+.stats>button.second:first-child{display:flex}
+.stats button.second,.pbtns button,.pbtns .gear,body[data-page="profile"] .chips button.off{background:transparent;border:0}
+button,.box>a{box-shadow:none}
+.box{box-shadow:none}
+a.row,button.row{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 18px;border-radius:14px;background:var(--soft)!important;color:var(--ink);font-weight:600}
+a.row::after,button.row::after{content:"›";font-size:22px;opacity:.5}
+/* Плавные кнопки */
+button,nav a,.top a,a.row,.gear{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background-color .25s,color .25s,opacity .25s,filter .25s}
+@media (hover:hover){button:hover,nav a:hover,.top a:hover,a.row:hover,.gear:hover{transform:translateY(-2px)}}
+button:active,nav a:active,.top a:active,a.row:active,.gear:active{transform:scale(.92)!important}
+.waves{overflow:hidden}
+button.waves,a.row.waves{position:relative}
+.top a.waves{position:relative}
+.wave{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;animation:wave .55s ease-out forwards}
+nav a.waves{position:relative}
+@keyframes wave{to{transform:scale(9);opacity:0}}
+.feed{animation:rise .35s ease both}
+a.row,button.row{font-size:15px}

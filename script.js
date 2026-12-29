@@ -9,6 +9,17 @@ import { autoSound, viewer } from "./player.js";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
+// волна при нажатии на кнопку
+document.addEventListener("pointerdown", e => {
+  const target = e.target.closest("button, nav a, .top a, a.row");
+  if (!target || pref("motion") === "off") return;
+  const box = target.getBoundingClientRect(), wave = make("span", { className: "wave" });
+  wave.style.left = e.clientX - box.left + "px";
+  wave.style.top = e.clientY - box.top + "px";
+  target.classList.add("waves");
+  target.append(wave);
+  setTimeout(() => wave.remove(), 550);
+});
 const CATS = ["Дизайн", "Автомобили", "Архитектура", "Мода", "Природа", "Технологии", "Цитаты", "Животные", "Города", "Горы", "Юмор", "Еда", "Спорт", "Путешествия", "Музыка", "Искусство"];
 const pref = (key, value) => { try { if (value !== undefined) localStorage.setItem(key, value); return localStorage.getItem(key) || ""; } catch { return value || ""; } };
 const look = () => { document.documentElement.dataset.theme = pref("theme") || "light"; document.documentElement.dataset.size = pref("size");
@@ -190,6 +201,10 @@ async function profile(user) {
       else { await navigator.clipboard.writeText(url); notify("Ссылка на профиль скопирована."); }
     } catch (err) { if (err.name !== "AbortError") notify(url); }
   };
+  if (own) {
+    $("editbtn").hidden = $("shareme").hidden = true;
+    if (location.hash === "#edit") $("edit").hidden = false;
+  }
   $("saved").hidden = $("logout").hidden = !own;
   $("mine").textContent = own ? "Мои пины" : "Пины";
   if (own) {
@@ -266,6 +281,13 @@ function settings() {
     const { error } = await db.auth.updateUser({ password: $("pass").value });
     notify(error ? error.message : "Пароль изменён.");
     if (!error) $("pass").value = "";
+  };
+  $("share").onclick = async () => {
+    const url = new URL(`profile.html?id=${user.id}`, location.href).href;
+    try {
+      if (navigator.share) await navigator.share({ title: "PINVERSE", url });
+      else { await navigator.clipboard.writeText(url); notify("Ссылка на профиль скопирована."); }
+    } catch (err) { if (err.name !== "AbortError") notify(url); }
   };
   $("out").onclick = async () => { await db.auth.signOut(); location.href = "login.html"; };
 }
