@@ -4,6 +4,7 @@ import { pinTools } from "./tools.js";
 import { collageStudio } from "./collage.js";
 import { profileStats, saveToggle } from "./social.js";
 import { reactions, bell, inbox } from "./notifications.js";
+import { musicPicker, clip } from "./music.js";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -27,7 +28,7 @@ async function upload(user, file) {
 function show(posts) {
   $("feed").replaceChildren(...posts.map(p => {
     const a = make("a", { className: "card", href: `pin.html?id=${p.id}` });
-    a.append(media(p), make("p", { textContent: (p.media_type === "video" ? "▶ " : "") + (p.title || "Без названия") }));
+    a.append(media(p), make("p", { textContent: (p.media_type === "video" ? "▶ " : p.audio_url ? "🎵 " : "") + (p.title || "Без названия") }));
     return a;
   }));
   if (!posts.length) $("feed").textContent = "Пока пусто.";
@@ -61,6 +62,7 @@ async function create(user) {
     const f = $("file").files[0];
     if (f) $("preview").replaceChildren(media({ image_url: URL.createObjectURL(f), media_type: f.type.startsWith("video/") ? "video" : "image" }, true));
   };
+  const music = musicPicker(db, notify);
   $("create").onsubmit = async e => {
     e.preventDefault();
     const button = e.submitter;
@@ -69,9 +71,10 @@ async function create(user) {
       const f = $("file").files[0];
       if (!/^(image|video)\//.test(f.type)) throw new Error("Выберите фото или видео.");
       if (f.size > 50 * 1024 * 1024) throw new Error("Файл больше 50 МБ.");
+      const song = f.type.startsWith("video/") ? null : music();
       notify("Загрузка...");
       const url = await upload(user, f);
-      check(await db.from("posts").insert({ user_id: user.id, image_url: url, title: $("title").value.trim(), category: $("category").value, media_type: f.type.startsWith("video/") ? "video" : "image" }));
+      check(await db.from("posts").insert({ user_id: user.id, image_url: url, title: $("title").value.trim(), category: $("category").value, media_type: f.type.startsWith("video/") ? "video" : "image", ...(song ? { audio_url: song.url } : {}) }));
       location.href = "index.html";
     } catch (err) { notify(err.message); button.disabled = false; }
   };
@@ -89,6 +92,7 @@ async function pin(user) {
   };
   const author = check(await db.from("profiles").select("username,pv_handle,avatar_url").eq("id", p.user_id).maybeSingle());
   $("media").append(media(p, true));
+  if (p.audio_url) $("media").append(clip(make("audio", { src: p.audio_url, controls: true, preload: "metadata" })));
   const owner = make("a", { className: "owner", href: `profile.html?id=${p.user_id}` });
   const nick = make("span");
   nick.append(make("b", { textContent: author?.pv_handle ? "@" + author.pv_handle : author?.username || "пользователь" }), make("small", { textContent: author?.pv_handle ? author.username : "" }));

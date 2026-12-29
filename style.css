@@ -267,3 +267,13 @@ body[data-page="profile"] .chips button{flex:0 0 auto}
 #comments .del{background:none;color:var(--ink);opacity:.6;box-shadow:none;text-decoration:underline}
 body[data-page="profile"] .chips button{box-shadow:none}
 #pin>button:last-of-type:not(.report){background:var(--soft);color:var(--red)}
+
+#media audio{display:block;width:100%;margin-top:10px}
+@media (max-width:700px){#media audio{width:calc(100% - 16px);margin:10px auto 0}}
+
+.track{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px;border-radius:14px;background:var(--soft)}
+.track span{flex:1;min-width:0;overflow-wrap:anywhere}
+.track button{flex:none}
+
+.people input[type=range]{width:100%}
+.people div>button{margin:6px 6px 0 0}

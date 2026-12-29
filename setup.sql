@@ -161,3 +161,11 @@ drop trigger if exists pv_n on public.pv_reactions;
 create trigger pv_n after insert or update on public.pv_reactions for each row execute function public.pv_notify('reaction');
 drop trigger if exists pv_n on public.pv_comments;
 create trigger pv_n after insert on public.pv_comments for each row execute function public.pv_notify('comment');
+
+alter table public.posts add column if not exists audio_url text;
+update storage.buckets set allowed_mime_types = array['image/*','video/*','audio/*'] where id = 'posts';
+
+insert into storage.buckets (id, name, public) values ('music','music',true) on conflict (id) do update set public = true;
+drop policy if exists pv_music_list on storage.objects;
+create policy pv_music_list on storage.objects for select to authenticated using (bucket_id = 'music');
+update storage.buckets set allowed_mime_types = array['image/*','video/*'] where id = 'posts';
