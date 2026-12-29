@@ -11,7 +11,8 @@ const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
 const CATS = ["Дизайн", "Автомобили", "Архитектура", "Мода", "Природа", "Технологии", "Цитаты", "Животные", "Города", "Горы", "Юмор", "Еда", "Спорт", "Путешествия", "Музыка", "Искусство"];
 const pref = (key, value) => { try { if (value !== undefined) localStorage.setItem(key, value); return localStorage.getItem(key) || ""; } catch { return value || ""; } };
-const look = () => { document.documentElement.dataset.theme = pref("theme") || "light"; document.documentElement.dataset.size = pref("size"); };
+const look = () => { document.documentElement.dataset.theme = pref("theme") || "light"; document.documentElement.dataset.size = pref("size");
+  for (const key of ["captions", "motion"]) document.documentElement.dataset[key] = pref(key); };
 look();
 const notify = text => $("message").textContent = text;
 const check = ({ data, error }) => { if (error) throw error; return data; };
@@ -257,7 +258,7 @@ async function ensureProfile(user) {
 }
 
 function settings() {
-  for (const key of ["theme", "size", "autosound", "saver"]) {
+  for (const key of ["theme", "size", "autosound", "saver", "captions", "motion"]) {
     $(key).value = pref(key) || (key === "theme" ? "light" : "");
     $(key).onchange = () => { pref(key, $(key).value); look(); };
   }
