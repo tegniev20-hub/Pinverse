@@ -357,7 +357,7 @@ body[data-page="login"] #message{order:2;max-width:380px;color:#ff9aa8}
  #name+p{opacity:.65}
  .stats{display:flex;justify-content:flex-start;gap:18px;margin-top:12px}
  .stats button.second{flex-direction:column;align-items:flex-start;padding:0;min-height:0;background:none;border:0;border-radius:0}
- .stats>button.second:first-child{display:none}
+ 
  .stats button b{font-size:18px}.stats button span{font-size:13px}
  .stats small,.stats>button:not(.second){width:100%;text-align:left}
  body[data-page="profile"] .chips:not(#boards){display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:14px -14px 10px;border-bottom:1px solid rgba(128,128,128,.25)}
@@ -376,7 +376,7 @@ body[data-page="login"] #message{order:2;max-width:380px;color:#ff9aa8}
 body:not([data-page="login"]){background:var(--bg)}
 .phead .who img{box-shadow:none}
 .stats{grid-template-columns:repeat(3,1fr)}
-.stats>button.second:first-child{display:flex}
+
 .stats button.second,.pbtns button,.pbtns .gear,body[data-page="profile"] .chips button.off{background:transparent;border:0}
 button,.box>a{box-shadow:none}
 .box{box-shadow:none}
@@ -394,3 +394,17 @@ nav a.waves{position:relative}
 @keyframes wave{to{transform:scale(9);opacity:0}}
 .feed{animation:rise .35s ease both}
 a.row,button.row{font-size:15px}
+
+/* Счётчики в ряд, шестерёнка в левом углу */
+body[data-page="profile"] .phead{position:relative}
+body[data-page="profile"] .stats{display:flex;justify-content:center;flex-wrap:wrap;gap:34px}
+body[data-page="profile"] .stats button.second{padding:4px 0;min-width:0}
+body[data-page="profile"] .stats>button:not(.second){flex-basis:100%}
+body[data-page="profile"] .pbtns{position:absolute;left:0;top:0;order:0}
+@media (min-width:601px){
+ body[data-page="profile"] .phead{max-width:none}
+}
+@media (max-width:600px){
+ body[data-page="profile"] .pbtns{position:static;order:-1;justify-content:flex-start}
+ body[data-page="profile"] .stats{justify-content:flex-start;gap:18px}
+}

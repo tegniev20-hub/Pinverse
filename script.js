@@ -1,11 +1,11 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js";
-import { collageStudio } from "./collage.js";
-import { profileStats, saveToggle } from "./social.js";
-import { reactions, bell, inbox } from "./notifications.js";
-import { musicPicker, clip } from "./music.js";
-import { autoSound, viewer } from "./player.js";
+import { pinTools } from "./tools.js?v=22";
+import { collageStudio } from "./collage.js?v=22";
+import { profileStats, saveToggle } from "./social.js?v=22";
+import { reactions, bell, inbox } from "./notifications.js?v=22";
+import { musicPicker, clip } from "./music.js?v=22";
+import { autoSound, viewer } from "./player.js?v=22";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
