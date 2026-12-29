@@ -408,3 +408,12 @@ body[data-page="profile"] .pbtns{position:absolute;left:0;top:0;order:0}
  body[data-page="profile"] .pbtns{position:static;order:-1;justify-content:flex-start}
  body[data-page="profile"] .stats{justify-content:flex-start;gap:18px}
 }
+/* Шестерёнка: правый верхний угол */
+body[data-page="profile"] .phead{position:static}
+body[data-page="profile"] .pbtns{position:fixed;top:18px;right:22px;left:auto;margin:0;z-index:12}
+@media (max-width:600px){
+ body[data-page="profile"] .pbtns{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px}
+ body[data-page="profile"] .top{display:none}
+ body[data-page="profile"] header{min-height:56px}
+}
+body[data-page="profile"] main{animation:none}
