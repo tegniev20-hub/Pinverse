@@ -277,3 +277,36 @@ body[data-page="profile"] .chips button{box-shadow:none}
 
 .people input[type=range]{width:100%}
 .people div>button{margin:6px 6px 0 0}
+
+/* ===== Стеклянный дизайн ===== */
+:root{--glass2:rgba(255,255,255,.62);--edge:rgba(255,255,255,.75)}
+:root[data-theme="dark"]{--glass2:rgba(40,40,46,.6);--edge:rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{--glass2:rgba(40,40,46,.6);--edge:rgba(255,255,255,.14)}}
+:root[data-accent="blue"]{--red:#0a6cff}:root[data-accent="green"]{--red:#0f8a5f}:root[data-accent="purple"]{--red:#7b3fe4}
+body:not([data-page="login"]){background:radial-gradient(60% 40% at 0 0,color-mix(in srgb,var(--red) 12%,transparent),transparent),radial-gradient(50% 40% at 100% 20%,rgba(60,130,255,.12),transparent),var(--bg);background-attachment:fixed}
+.box,.people,details{background:var(--glass2);border:1px solid var(--edge);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6)}
+header nav a span{display:none}
+button,nav a,.gear,.card,.chips button{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s,box-shadow .18s}
+@media (hover:hover){.card:hover{transform:translateY(-4px)}}
+/* Звук на пине */
+#media{position:relative;cursor:pointer}
+#media audio{display:none}
+#media .sound{position:absolute;right:14px;top:14px;min-height:38px;padding:6px 13px;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* Музыка */
+.people{width:min(94vw,440px);border-radius:28px}
+.people[open]{animation:rise .25s ease both}
+.track{padding:10px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge)}
+.track .second{width:44px;height:44px;padding:0;border-radius:50%;background:var(--red);color:#fff}
+.track span{font-weight:700;text-align:left}
+input[type=range]{accent-color:var(--red)}
+/* Нижняя панель на телефоне */
+@media (max-width:600px){
+ header nav{left:10px;right:10px;width:auto;transform:none;justify-content:space-between;gap:0;padding:5px;border-radius:36px;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 8px 30px rgba(0,0,0,.18);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8)}
+ header nav a,body[data-page] header nav a{flex:1;display:flex;flex-direction:column;gap:2px;width:auto;min-width:0;height:54px;padding:0;border-radius:28px;background:transparent;color:var(--ink);box-shadow:none}
+ header nav a span{display:block;font-size:10px;font-weight:600;white-space:nowrap}
+ body[data-page="index"] header nav a[href="index.html"],body[data-page="create"] header nav a[href="create.html"],body[data-page="collage"] header nav a[href="collage.html"],body[data-page="notifications"] header nav a[href="notifications.html"],body[data-page="profile"] header nav a[href="profile.html"]{background:rgba(128,128,128,.2);color:var(--red)}
+ .guest header nav,.guest nav{display:none}
+ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+/* Категории в одну строку */
+@media (max-width:600px){body[data-page="index"] .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}body[data-page="index"] .chips button{box-shadow:none}}

@@ -5,12 +5,13 @@ import { collageStudio } from "./collage.js";
 import { profileStats, saveToggle } from "./social.js";
 import { reactions, bell, inbox } from "./notifications.js";
 import { musicPicker, clip } from "./music.js";
+import { autoSound } from "./player.js";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
 const CATS = ["Дизайн", "Автомобили", "Архитектура", "Мода", "Природа", "Технологии", "Цитаты", "Животные", "Города", "Горы", "Юмор", "Еда", "Спорт", "Путешествия", "Музыка", "Искусство"];
 const pref = (key, value) => { try { if (value !== undefined) localStorage.setItem(key, value); return localStorage.getItem(key) || ""; } catch { return value || ""; } };
-const look = () => { document.documentElement.dataset.theme = pref("theme") || "light"; document.documentElement.dataset.size = pref("size"); };
+const look = () => { document.documentElement.dataset.theme = pref("theme") || "light"; document.documentElement.dataset.size = pref("size"); document.documentElement.dataset.accent = pref("accent"); };
 look();
 const notify = text => $("message").textContent = text;
 const check = ({ data, error }) => { if (error) throw error; return data; };
@@ -93,6 +94,7 @@ async function pin(user) {
   const author = check(await db.from("profiles").select("username,pv_handle,avatar_url").eq("id", p.user_id).maybeSingle());
   $("media").append(media(p, true));
   if (p.audio_url) $("media").append(clip(make("audio", { src: p.audio_url, controls: true, preload: "metadata" })));
+  autoSound($("media"), pref("autosound") !== "off");
   const owner = make("a", { className: "owner", href: `profile.html?id=${p.user_id}` });
   const nick = make("span");
   nick.append(make("b", { textContent: author?.pv_handle ? "@" + author.pv_handle : author?.username || "пользователь" }), make("small", { textContent: author?.pv_handle ? author.username : "" }));
@@ -254,7 +256,7 @@ async function ensureProfile(user) {
 }
 
 function settings() {
-  for (const key of ["theme", "size"]) {
+  for (const key of ["theme", "size", "accent", "autosound"]) {
     $(key).value = pref(key) || (key === "theme" ? "light" : "");
     $(key).onchange = () => { pref(key, $(key).value); look(); };
   }
