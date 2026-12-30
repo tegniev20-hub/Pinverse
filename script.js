@@ -1,12 +1,13 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=27";
-import { collageStudio } from "./collage.js?v=27";
-import { profileStats, saveToggle } from "./social.js?v=27";
-import { reactions, bell, inbox } from "./notifications.js?v=27";
-import { musicPicker, clip } from "./music.js?v=27";
-import { autoSound, viewer } from "./player.js?v=27";
-import { chat } from "./chat.js?v=27";
+import { pinTools } from "./tools.js?v=28";
+import { collageStudio } from "./collage.js?v=28";
+import { profileStats, saveToggle } from "./social.js?v=28";
+import { reactions, bell, inbox } from "./notifications.js?v=28";
+import { musicPicker, clip } from "./music.js?v=28";
+import { autoSound, viewer } from "./player.js?v=28";
+import { chat } from "./chat.js?v=28";
+import { pinLayout } from "./pinlayout.js?v=28";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -236,6 +237,7 @@ async function pin(user) {
   pinTools(db, p, user, notify);
   if (user?.id !== p.user_id) $("pin").append(report); else report.remove();
   await saveToggle(db, p, user, save, board, notify);
+  pinLayout();
   if (user?.id === p.user_id) $("pin").append(make("button", { textContent: "Удалить", onclick: async () => {
     const { error } = await db.from("posts").delete().eq("id", p.id);
     if (error) return notify(error.message);
