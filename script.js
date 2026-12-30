@@ -1,13 +1,14 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=29";
-import { collageStudio } from "./collage.js?v=29";
-import { profileStats, saveToggle } from "./social.js?v=29";
-import { reactions, bell, inbox } from "./notifications.js?v=29";
-import { musicPicker, clip } from "./music.js?v=29";
-import { autoSound, viewer } from "./player.js?v=29";
-import { chat } from "./chat.js?v=29";
-import { pinLayout } from "./pinlayout.js?v=29";
+import { pinTools } from "./tools.js?v=30";
+import { collageStudio } from "./collage.js?v=30";
+import { profileStats, saveToggle } from "./social.js?v=30";
+import { reactions, bell, inbox } from "./notifications.js?v=30";
+import { musicPicker, clip } from "./music.js?v=30";
+import { autoSound, viewer } from "./player.js?v=30";
+import { chat } from "./chat.js?v=30";
+import { pinLayout } from "./pinlayout.js?v=30";
+import { presence } from "./presence.js?v=30";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -79,7 +80,13 @@ function show(posts) {
         else { await navigator.clipboard.writeText(url); share.textContent = "✓"; }
       } catch (err) { if (err.name !== "AbortError") notify(url); }
     } });
-    thumb.append(media(p), save, share);
+    const preview = media(p);
+    if (p.media_type === "video") {
+      preview.loop = true;
+      a.onmouseenter = () => { preview.muted = true; preview.play().catch(() => {}); };
+      a.onmouseleave = () => preview.pause();
+    }
+    thumb.append(preview, save, share);
     a.append(thumb, make("p", { textContent: (p.media_type === "video" ? "▶ " : p.audio_url ? "🎵 " : "") + (p.title || "Без названия") }));
     return a;
   }));
@@ -422,6 +429,7 @@ try {
   const user = check(await db.auth.getSession()).session?.user;
   if (user) await ensureProfile(user);
   if (user) bell(db, user).catch(() => {});
+  if (user && window.self === window.top) presence(db, user);
   document.body.classList.toggle("guest", !user);
   if (!user && page !== "login" && page !== "rules") location.replace("login.html");
   else if (user && page === "login") location.replace("index.html");

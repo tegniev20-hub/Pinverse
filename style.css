@@ -527,3 +527,43 @@ nav a.waves,.top a.waves{overflow:visible}
 .left>.cols{margin-top:14px}
 .pinwrap .col{flex:1;min-width:0;display:flex;flex-direction:column}
 .pinwrap>.related>.feed.cols{columns:auto}
+
+/* Чат */
+body.talk .chat h1{display:none}
+body.talk .chat{display:flex;flex-direction:column;height:calc(100vh - 40px);margin:0 auto}
+#chathead{position:relative;display:flex;align-items:center;gap:10px}
+#chathead .back{font-size:34px;line-height:1;padding:0 8px 6px}
+#chathead .who2{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left}
+#chathead .who2 span{display:flex;flex-direction:column;line-height:1.3}
+.face{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.status{font-size:12px;color:var(--muted)}.status.on{color:#17a34a}
+#chathead .dots{width:44px;padding:0;background:transparent;color:var(--ink);font-size:18px}
+#chathead .dots:hover{background:var(--soft)}
+.menu{position:absolute;top:52px;right:0;z-index:5;display:flex;flex-direction:column;min-width:230px;padding:10px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.22);animation:rise .18s ease both}
+.menu small{padding:4px 12px}
+.menu button{justify-content:flex-start;background:none;color:var(--ink);border-radius:12px;padding:8px 12px}
+.menu button:hover{background:var(--soft)}
+body.talk #chatbox{flex:1;max-height:none;min-height:0}
+.hello{margin:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.hello p{max-width:240px;font-size:14px;color:var(--muted)}
+.faces{position:relative;width:190px;height:170px;margin-bottom:8px}
+.faces img{position:absolute;width:112px;height:112px;border-radius:50%;object-fit:cover;background:var(--soft);border:3px solid var(--bg)}
+.faces img:first-child{left:0;bottom:0;z-index:1}.faces img:last-child{right:0;top:0}
+.pinmsg{align-self:flex-start;flex:none;display:flex;flex-direction:column;gap:4px;width:min(62%,220px);padding:6px;border:1px solid var(--line);border-radius:22px;background:var(--bg)}
+.pinmsg.mine{align-self:flex-end}
+.pinmsg img,.pinmsg video{width:100%;max-height:280px;object-fit:cover;border-radius:17px}
+.pinmsg b{font-size:13px;padding:0 6px;overflow-wrap:anywhere}.pinmsg small{font-size:10px;padding:0 6px 2px;text-align:right}
+.bubble{flex:none}
+#send{align-items:center}
+#send #addpin{width:46px;height:46px;border-radius:16px;font-size:24px;font-weight:500;background:var(--soft);color:var(--ink)}
+#send .field{flex:1;display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:20px}
+#send .field input{border:0;background:none}
+#send .field button{width:40px;min-height:40px;border-radius:14px;font-size:18px}
+.picker{width:min(94vw,520px)}
+.pickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:52vh;overflow-y:auto;margin:10px 0}
+.pickgrid button{padding:0;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--soft);min-height:0}
+.pickgrid img,.pickgrid video{width:100%;height:100%;object-fit:cover}
+#panel{width:400px}body.withpanel main{margin-left:476px}
+#panel>button{display:none}
+.inpanel body.talk .chat{height:calc(100vh - 16px)}
+@media (max-width:600px){body.talk .chat{height:calc(100vh - 170px);height:calc(100dvh - 170px)}}
