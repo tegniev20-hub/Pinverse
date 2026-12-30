@@ -473,3 +473,27 @@ body[data-page="profile"] .stats button span{font-size:12px;color:var(--muted);o
 .bubble small{display:block;font-size:10px;opacity:.65;text-align:right;color:inherit}
 #send{display:flex;gap:8px}#send input{flex:1;min-width:0}#send button{flex:none;width:48px;padding:0}
 @media (max-width:600px){#chatbox{max-height:calc(100vh - 340px)}}
+
+/* Кнопки на карточке */
+.thumb{position:relative;border-radius:18px;overflow:hidden}
+.thumb button{position:absolute;opacity:0;pointer-events:none;box-shadow:none}
+.quicksave{top:10px;right:10px}
+.quickshare{right:10px;bottom:10px;width:38px;min-height:38px!important;height:38px;padding:0!important;background:rgba(255,255,255,.92)!important;color:#111!important;border-radius:50%}
+@media (hover:hover){.card:hover .thumb button,.card:focus-within .thumb button{opacity:1;pointer-events:auto}.card:hover{transform:none}}
+/* Подсказки в боковом меню */
+@media (min-width:601px){
+ header nav a{position:relative}
+ header nav a:hover span{display:block;position:absolute;left:56px;top:50%;transform:translateY(-50%);padding:6px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;white-space:nowrap;z-index:30}
+}
+/* Панель сообщений */
+#panel{position:fixed;left:76px;top:0;bottom:0;width:340px;z-index:9;background:var(--bg);border-right:1px solid var(--line);animation:slide .25s ease both}
+#panel iframe{width:100%;height:100%;border:0}
+#panel>button{position:absolute;right:10px;top:12px;width:36px;min-height:36px;padding:0;background:var(--soft);color:var(--ink)}
+body.withpanel main{margin-left:416px}
+@keyframes slide{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+.inpanel header,.inpanel .foot{display:none}
+html.inpanel main{margin:0;padding:8px}
+.inpanel .chat{border:0;background:none;padding:8px;margin:0}
+.inpanel #chatbox{max-height:calc(100vh - 210px)}
+body[data-page="chat"] nav a[href="chat.html"]{background:var(--red);color:#fff}
+nav a.waves,.top a.waves{overflow:visible}

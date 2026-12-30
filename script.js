@@ -1,12 +1,12 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=26";
-import { collageStudio } from "./collage.js?v=26";
-import { profileStats, saveToggle } from "./social.js?v=26";
-import { reactions, bell, inbox } from "./notifications.js?v=26";
-import { musicPicker, clip } from "./music.js?v=26";
-import { autoSound, viewer } from "./player.js?v=26";
-import { chat } from "./chat.js?v=26";
+import { pinTools } from "./tools.js?v=27";
+import { collageStudio } from "./collage.js?v=27";
+import { profileStats, saveToggle } from "./social.js?v=27";
+import { reactions, bell, inbox } from "./notifications.js?v=27";
+import { musicPicker, clip } from "./music.js?v=27";
+import { autoSound, viewer } from "./player.js?v=27";
+import { chat } from "./chat.js?v=27";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -20,6 +20,25 @@ document.addEventListener("pointerdown", e => {
   target.classList.add("waves");
   target.append(wave);
   setTimeout(() => wave.remove(), 550);
+});
+// на компьютере сообщения выезжают панелью
+if (window.self !== window.top) {
+  document.documentElement.classList.add("inpanel");
+  document.addEventListener("click", e => {
+    const link = e.target.closest("a");
+    if (link && !link.getAttribute("href")?.startsWith("chat.html")) link.target = "_top";
+  }, true);
+} else document.addEventListener("click", e => {
+  const link = e.target.closest('nav a[href="chat.html"]');
+  if (!link || window.innerWidth <= 800 || page === "chat" || page === "login") return;
+  e.preventDefault();
+  let panel = $("panel");
+  if (panel) { panel.remove(); return document.body.classList.remove("withpanel"); }
+  panel = make("aside", { id: "panel" });
+  const close = make("button", { type: "button", textContent: "✕", title: "Закрыть", onclick: () => link.click() });
+  panel.append(close, make("iframe", { src: "chat.html", title: "Сообщения" }));
+  document.body.append(panel);
+  document.body.classList.add("withpanel");
 });
 const CATS = ["Дизайн", "Автомобили", "Архитектура", "Мода", "Природа", "Технологии", "Цитаты", "Животные", "Города", "Горы", "Юмор", "Еда", "Спорт", "Путешествия", "Музыка", "Искусство"];
 const pref = (key, value) => { try { if (value !== undefined) localStorage.setItem(key, value); return localStorage.getItem(key) || ""; } catch { return value || ""; } };
@@ -42,7 +61,25 @@ async function upload(user, file) {
 function show(posts) {
   $("feed").replaceChildren(...posts.map(p => {
     const a = make("a", { className: "card", href: `pin.html?id=${p.id}` });
-    a.append(media(p), make("p", { textContent: (p.media_type === "video" ? "▶ " : p.audio_url ? "🎵 " : "") + (p.title || "Без названия") }));
+    const thumb = make("div", { className: "thumb" });
+    const save = make("button", { type: "button", className: "quicksave", textContent: "Сохранить" });
+    save.onclick = async e => {
+      e.preventDefault();
+      const id = (await db.auth.getSession()).data.session?.user.id;
+      if (!id) return location.href = "login.html";
+      const { error } = await db.from("pv_saves").upsert({ user_id: id, post_id: String(p.id) }, { onConflict: "user_id,post_id", ignoreDuplicates: true });
+      error ? notify(error.message) : save.textContent = "Сохранено ✓";
+    };
+    const share = make("button", { type: "button", className: "quickshare", textContent: "↗", title: "Поделиться", onclick: async e => {
+      e.preventDefault();
+      const url = new URL(a.getAttribute("href"), location.href).href;
+      try {
+        if (navigator.share) await navigator.share({ url });
+        else { await navigator.clipboard.writeText(url); share.textContent = "✓"; }
+      } catch (err) { if (err.name !== "AbortError") notify(url); }
+    } });
+    thumb.append(media(p), save, share);
+    a.append(thumb, make("p", { textContent: (p.media_type === "video" ? "▶ " : p.audio_url ? "🎵 " : "") + (p.title || "Без названия") }));
     return a;
   }));
   if (!posts.length) $("feed").textContent = "Пока пусто.";
@@ -194,6 +231,8 @@ async function pin(user) {
   row.append(like, $("pin").querySelector(".reacts"));
   owner.after($("pin").querySelector("h1"), board, save, row);
   report.className = "report";
+  if (p.media_type !== "video" && (user?.id === p.user_id || p.allow_download))
+    $("pin").append(make("a", { className: "msgbtn", href: `collage.html?img=${encodeURIComponent(p.image_url)}`, textContent: "🖼 Сделать коллаж" }));
   pinTools(db, p, user, notify);
   if (user?.id !== p.user_id) $("pin").append(report); else report.remove();
   await saveToggle(db, p, user, save, board, notify);

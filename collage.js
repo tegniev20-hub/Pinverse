@@ -96,5 +96,7 @@ export async function collageStudio(db, user, notify) {
     document.body.append(a); a.click(); a.remove();
   });
   draw();
+  const start = new URLSearchParams(location.search).get("img");
+  if (start?.startsWith("https://ztwiwbwtrkxliyngsuay.supabase.co/storage/")) await run(async () => add(await photo(start)))();
   await run(list)();
 }

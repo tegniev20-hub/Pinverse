@@ -24,6 +24,9 @@ export function reactions(db, p, user, notify) {
 }
 
 export async function bell(db, user) {
+  db.from("pv_messages").select("id").eq("recipient_id", user.id).eq("is_read", false).limit(100).then(({ data }) => {
+    if (data?.length) document.querySelectorAll('nav a[href="chat.html"]').forEach(a => a.dataset.count = data.length);
+  });
   const links = document.querySelectorAll('a[href="notifications.html"]');
   const { data } = await db.from("pv_notifications").select("id").eq("user_id", user.id).eq("is_read", false).limit(100);
   if (data?.length) links.forEach(a => a.dataset.count = data.length);
