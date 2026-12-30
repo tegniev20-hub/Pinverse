@@ -1,11 +1,12 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=22";
-import { collageStudio } from "./collage.js?v=22";
-import { profileStats, saveToggle } from "./social.js?v=22";
-import { reactions, bell, inbox } from "./notifications.js?v=22";
-import { musicPicker, clip } from "./music.js?v=22";
-import { autoSound, viewer } from "./player.js?v=22";
+import { pinTools } from "./tools.js?v=26";
+import { collageStudio } from "./collage.js?v=26";
+import { profileStats, saveToggle } from "./social.js?v=26";
+import { reactions, bell, inbox } from "./notifications.js?v=26";
+import { musicPicker, clip } from "./music.js?v=26";
+import { autoSound, viewer } from "./player.js?v=26";
+import { chat } from "./chat.js?v=26";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -62,7 +63,31 @@ async function home(user) {
     [...$("cats").children].forEach(b => b.className = b.textContent === cat ? "" : "off");
   };
   $("cats").append(...["Все", ...(user ? ["Подписки"] : []), ...CATS].map(c => make("button", { textContent: c, onclick: () => { cat = c; draw(); } })));
-  $("search").oninput = draw;
+  const found = make("div", { id: "found" });
+  $("cats").before(found);
+  $("search").placeholder = "Поиск идей и людей (@ник)";
+  let timer, last = 0;
+  $("search").oninput = () => {
+    draw();
+    clearTimeout(timer);
+    const run = ++last;
+    timer = setTimeout(async () => {
+      const raw = $("search").value.trim(), term = raw.replace(/[^\p{L}\p{N}_.]/gu, "");
+      $("feed").hidden = raw.startsWith("@");
+      if (term.length < 2) return found.replaceChildren();
+      const { data, error } = await db.from("profiles").select("id,username,pv_handle,avatar_url")
+        .or(`pv_handle.ilike."%${term}%",username.ilike."%${term}%"`).limit(10);
+      if (run !== last) return;
+      if (error) return notify(error.message);
+      found.replaceChildren(...data.map(p => {
+        const a = make("a", { className: "owner note", href: `profile.html?id=${p.id}` }), text = make("span");
+        text.append(make("b", { textContent: p.pv_handle ? "@" + p.pv_handle : p.username }), make("small", { textContent: p.username || "" }));
+        a.append(make("img", { src: p.avatar_url || "logo.svg", alt: "" }), text);
+        return a;
+      }));
+      if (!data.length && raw.startsWith("@")) found.textContent = "Никого не нашли.";
+    }, 300);
+  };
   const focus = () => { if (location.hash === "#search") $("search").focus(); };
   window.addEventListener("hashchange", focus);
   focus();
@@ -360,5 +385,5 @@ try {
   else if (user && page === "login") location.replace("index.html");
   else if (user && page !== "welcome" && page !== "rules" &&
     !check(await db.from("profiles").select("pv_handle").eq("id", user.id).maybeSingle())?.pv_handle) location.replace("welcome.html");
-  else await { index: home, create, pin, profile, login, notifications: user => inbox(db, user, notify), settings, welcome, collage: user => collageStudio(db, user, notify) }[page]?.(user);
+  else await { index: home, create, pin, profile, login, chat: user => chat(db, user, notify), notifications: user => inbox(db, user, notify), settings, welcome, collage: user => collageStudio(db, user, notify) }[page]?.(user);
 } catch (err) { notify("Ошибка: " + err.message); }

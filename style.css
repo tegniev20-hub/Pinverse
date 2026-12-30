@@ -458,3 +458,18 @@ body[data-page="profile"] .stats button span{font-size:12px;color:var(--muted);o
  .card img,.card video{border-radius:14px}
  #login input:not([type=checkbox]),input,select{font-size:16px}
 }
+
+/* Поиск людей и чат */
+#found{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#found:empty{display:none}
+#found .owner{background:var(--soft)}
+.followrow{display:flex;gap:8px;justify-content:center;flex-basis:100%;width:100%}
+.msgbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border-radius:24px;background:var(--soft);font-weight:700}
+.chat{max-width:620px}
+#chathead:empty{display:none}
+#chatbox{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;overflow-wrap:anywhere}
+.bubble{align-self:flex-start;max-width:80%;padding:9px 14px;border-radius:18px;background:var(--soft);white-space:pre-wrap}
+.bubble.mine{align-self:flex-end;background:var(--red);color:#fff}
+.bubble small{display:block;font-size:10px;opacity:.65;text-align:right;color:inherit}
+#send{display:flex;gap:8px}#send input{flex:1;min-width:0}#send button{flex:none;width:48px;padding:0}
+@media (max-width:600px){#chatbox{max-height:calc(100vh - 340px)}}

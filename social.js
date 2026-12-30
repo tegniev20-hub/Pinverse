@@ -44,8 +44,17 @@ export async function profileStats(db, user, id, posts, show, notify) {
           await draw();
         } catch (e) { notify(e.message); follow.disabled = false; }
       };
-      items.push(follow);
+      const actions = make("div", { className: "followrow" });
+      actions.append(follow);
+      if (on) actions.append(make("a", { className: "msgbtn", href: `chat.html?u=${id}`, textContent: "💬 Написать" }));
+      items.push(actions);
       if (on && subs.includes(user.id)) items.push(make("small", { textContent: "Взаимная подписка" }));
+    }
+    if (user?.id === id) {
+      const unread = check(await db.from("pv_messages").select("id").eq("recipient_id", id).eq("is_read", false)).length;
+      const actions = make("div", { className: "followrow" });
+      actions.append(make("a", { className: "msgbtn", href: "chat.html", textContent: unread ? `💬 Сообщения (${unread})` : "💬 Сообщения" }));
+      items.push(actions);
     }
     bar.replaceChildren(...items);
   };
