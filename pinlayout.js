@@ -1,5 +1,5 @@
 // Страница пина: фото слева, действия и комментарии справа
-import { icon } from "./icons.js?v=33";
+import { icon } from "./icons.js?v=34";
 
 export function pinLayout() {
   const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);

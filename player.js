@@ -1,4 +1,4 @@
-import { icon } from "./icons.js?v=33";
+import { icon } from "./icons.js?v=34";
 // Звук играет сам; нажатие на фото или видео включает и выключает его
 export function autoSound(box, enabled) {
   const video = box.querySelector("video"), audio = box.querySelector("audio");

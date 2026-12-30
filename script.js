@@ -1,14 +1,15 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=31";
-import { collageStudio } from "./collage.js?v=31";
-import { profileStats, saveToggle } from "./social.js?v=31";
-import { reactions, bell, inbox } from "./notifications.js?v=31";
-import { musicPicker, clip } from "./music.js?v=31";
-import { autoSound, viewer } from "./player.js?v=31";
-import { chat } from "./chat.js?v=31";
-import { pinLayout } from "./pinlayout.js?v=31";
-import { presence } from "./presence.js?v=31";
+import { pinTools } from "./tools.js?v=34";
+import { collageStudio } from "./collage.js?v=34";
+import { profileStats, saveToggle } from "./social.js?v=34";
+import { reactions, bell, inbox } from "./notifications.js?v=34";
+import { musicPicker, clip } from "./music.js?v=34";
+import { autoSound, viewer } from "./player.js?v=34";
+import { chat } from "./chat.js?v=34";
+import { pinLayout } from "./pinlayout.js?v=34";
+import { presence } from "./presence.js?v=34";
+import { icon } from "./icons.js?v=34";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -53,7 +54,7 @@ const make = (tag, props = {}) => Object.assign(document.createElement(tag), pro
 
 const media = (p, full) => p.media_type === "video"
   ? make("video", { src: p.image_url.startsWith("blob:") ? p.image_url : p.image_url + "#t=0.1", controls: !!full, muted: !full, playsInline: true, preload: !full && pref("saver") === "on" ? "none" : "metadata" })
-  : make("img", { src: p.image_url, alt: p.title || "", loading: "lazy" });
+  : make("img", { src: p.image_url, alt: p.title || "", loading: "lazy", decoding: "async" });
 async function upload(user, file) {
   const path = `${user.id}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
   check(await db.storage.from("posts").upload(path, file));
@@ -72,7 +73,7 @@ function show(posts) {
       const { error } = await db.from("pv_saves").upsert({ user_id: id, post_id: String(p.id) }, { onConflict: "user_id,post_id", ignoreDuplicates: true });
       error ? notify(error.message) : save.textContent = "Сохранено ✓";
     };
-    const share = make("button", { type: "button", className: "quickshare", textContent: "↗", title: "Поделиться", onclick: async e => {
+    const share = make("button", { type: "button", className: "quickshare", title: "Поделиться", onclick: async e => {
       e.preventDefault();
       const url = new URL(a.getAttribute("href"), location.href).href;
       try {
@@ -86,8 +87,9 @@ function show(posts) {
       a.onmouseenter = () => { preview.muted = true; preview.play().catch(() => {}); };
       a.onmouseleave = () => preview.pause();
     }
+    share.innerHTML = icon("share");
     thumb.append(preview, save, share);
-    a.append(thumb, make("p", { textContent: (p.media_type === "video" ? "▶ " : p.audio_url ? "🎵 " : "") + (p.title || "Без названия") }));
+    a.append(thumb, make("p", { textContent: (p.media_type === "video" ? "▶ " : "") + (p.title || "Без названия") }));
     return a;
   }));
   if (!posts.length) $("feed").textContent = "Пока пусто.";
@@ -215,7 +217,11 @@ async function pin(user) {
   const like = make("button");
   let list = await likes();
   const mine = () => list.some(l => l.user_id === user?.id);
-  const label = () => like.textContent = `${mine() ? "♥" : "♡"} ${list.length}`;
+  const label = () => {
+    like.innerHTML = `${icon("heart")}<span>${list.length || ""}</span>`;
+    like.classList.toggle("liked", mine());
+    like.setAttribute("aria-label", "Нравится");
+  };
   label();
   like.onclick = async () => {
     if (!user) return location.href = "login.html";
@@ -234,13 +240,12 @@ async function pin(user) {
     notify(!error ? "Жалоба отправлена." : error.code === "23505" ? "Вы уже жаловались на этот пин." : error.message);
   } });
   $("pin").append(like, report);
-  await reactions(db, p, user, notify);
   const row = make("div", { className: "actions" });
-  row.append(like, $("pin").querySelector(".reacts"));
+  row.append(like);
   owner.after($("pin").querySelector("h1"), board, save, row);
   report.className = "report";
   if (p.media_type !== "video" && (user?.id === p.user_id || p.allow_download))
-    $("pin").append(make("a", { className: "msgbtn", href: `collage.html?img=${encodeURIComponent(p.image_url)}`, textContent: "🖼 Сделать коллаж" }));
+    $("pin").append(make("a", { className: "msgbtn", href: `collage.html?img=${encodeURIComponent(p.image_url)}`, textContent: "Сделать коллаж" }));
   pinTools(db, p, user, notify);
   if (user?.id !== p.user_id) $("pin").append(report); else report.remove();
   await saveToggle(db, p, user, save, board, notify);

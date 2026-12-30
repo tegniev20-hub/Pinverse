@@ -20,10 +20,19 @@ export async function chat(db, user, notify) {
     }
     for (const h of hidden) if (last.has(h.other_id) && last.get(h.other_id).created_at <= h.hidden_at) last.delete(h.other_id);
     const list = await people([...last.keys()]);
+    const when = d => {
+      const date = new Date(d), days = (Date.now() - date) / 864e5;
+      return date.toDateString() === new Date().toDateString() ? date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
+        : days < 7 ? date.toLocaleDateString("ru-RU", { weekday: "short" }) : date.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" });
+    };
+    box.className = "dialogs";
     box.replaceChildren(...[...last].map(([id, m]) => {
-      const p = list.find(x => x.id === id);
-      return el("a", { className: "owner note" + (!m.is_read && m.recipient_id === user.id ? " new" : ""), href: `chat.html?u=${id}` },
-        face(p, ""), el("span", {}, el("b", { textContent: nameOf(p) }), el("small", { textContent: m.body.slice(0, 60) })));
+      const p = list.find(x => x.id === id), mine = m.sender_id === user.id;
+      const unread = !mine && !m.is_read;
+      const top = el("span", { className: "d-top" }, el("b", { textContent: nameOf(p) }),
+        el("small", {}, ...(mine ? [el("i", { textContent: m.is_read ? "✓✓" : "✓" })] : []), when(m.created_at)));
+      const bottom = el("span", { className: "d-bottom" }, el("span", { textContent: m.body.slice(0, 120) }), ...(unread ? [el("em")] : []));
+      return el("a", { className: "dialog" + (unread ? " new" : ""), href: `chat.html?u=${id}` }, face(p, ""), el("span", { className: "d-text" }, top, bottom));
     }));
     if (!last.size) box.textContent = "Сообщений пока нет. Найдите друга по @нику, подпишитесь и нажмите «Написать».";
     return;

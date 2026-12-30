@@ -45,12 +45,14 @@ export async function inbox(db, user, notify) {
   const text = { follow: "подписался на вас", like: "поставил лайк", reaction: "отреагировал на ваш пин", comment: "прокомментировал ваш пин" };
   box.replaceChildren(...data.map(n => {
     const who = people.find(x => x.id === n.actor_id);
-    const a = Object.assign(document.createElement("a"), { className: "owner note" + (n.is_read ? "" : " new"), href: n.post_id ? `pin.html?id=${n.post_id}` : `profile.html?id=${n.actor_id}` });
+    const a = Object.assign(document.createElement("a"), { className: "note" + (n.is_read ? "" : " new"), href: n.post_id ? `pin.html?id=${n.post_id}` : `profile.html?id=${n.actor_id}` });
     const img = Object.assign(document.createElement("img"), { src: who?.avatar_url || "logo.svg", alt: "" });
     const info = document.createElement("span");
+    const min = Math.floor((Date.now() - new Date(n.created_at)) / 60000);
+    const ago = min < 1 ? "сейчас" : min < 60 ? `${min} мин` : min < 1440 ? `${Math.floor(min / 60)} ч` : `${Math.floor(min / 1440)} дн`;
     info.append(Object.assign(document.createElement("b"), { textContent: who?.pv_handle ? "@" + who.pv_handle : who?.username || "Кто-то" }),
-      Object.assign(document.createElement("span"), { textContent: text[n.kind] }),
-      Object.assign(document.createElement("small"), { textContent: new Date(n.created_at).toLocaleString("ru-RU") }));
+      Object.assign(document.createElement("small"), { textContent: ago }),
+      Object.assign(document.createElement("span"), { textContent: text[n.kind] }));
     a.append(img, info);
     a.onclick = async e => { e.preventDefault(); await read(n.id); location.href = a.href; };
     return a;
