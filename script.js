@@ -1,14 +1,14 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=30";
-import { collageStudio } from "./collage.js?v=30";
-import { profileStats, saveToggle } from "./social.js?v=30";
-import { reactions, bell, inbox } from "./notifications.js?v=30";
-import { musicPicker, clip } from "./music.js?v=30";
-import { autoSound, viewer } from "./player.js?v=30";
-import { chat } from "./chat.js?v=30";
-import { pinLayout } from "./pinlayout.js?v=30";
-import { presence } from "./presence.js?v=30";
+import { pinTools } from "./tools.js?v=31";
+import { collageStudio } from "./collage.js?v=31";
+import { profileStats, saveToggle } from "./social.js?v=31";
+import { reactions, bell, inbox } from "./notifications.js?v=31";
+import { musicPicker, clip } from "./music.js?v=31";
+import { autoSound, viewer } from "./player.js?v=31";
+import { chat } from "./chat.js?v=31";
+import { pinLayout } from "./pinlayout.js?v=31";
+import { presence } from "./presence.js?v=31";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;

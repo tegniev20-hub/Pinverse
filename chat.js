@@ -74,38 +74,104 @@ export async function chat(db, user, notify) {
     ? el("video", { src: p.image_url + "#t=0.1", muted: true, playsInline: true, preload: "metadata" })
     : el("img", { src: p.image_url, alt: p.title || "", loading: "lazy" });
   const cache = new Map();
-  let shown = "";
+  let shown = "", replyTo = null, popup = null;
+  const short = m => m.post_id ? "📌 Пин" : m.body.slice(0, 70);
+  const bar = el("div", { className: "replybar", hidden: true }), barText = el("span");
+  const reply = m => {
+    replyTo = m;
+    bar.hidden = !m;
+    if (m) { barText.textContent = "↩ " + short(m); input.focus(); }
+  };
+  bar.append(barText, el("button", { type: "button", textContent: "✕", title: "Отменить ответ", onclick: () => reply(null) }));
+  form.before(bar);
+  const closePopup = () => { popup?.remove(); popup = null; };
+  document.addEventListener("click", e => { if (!e.target.closest(".pop2, .mtools")) closePopup(); });
+  const open = (anchor, node) => {
+    closePopup();
+    popup = node;
+    anchor.closest(".msg").append(node);
+    if (anchor.getBoundingClientRect().top - box.getBoundingClientRect().top < 110) node.classList.add("below");
+  };
+  const icons = {
+    reply: '<path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>',
+    react: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c1 1.5 2.2 2 3.500 2s2.500-.5 3.500-2M9 9.5h.01M15 9.5h.01"/>',
+    more: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>'
+  };
+  const tool = (name, title, fn) => {
+    const b = el("button", { type: "button", title, onclick: () => fn(b) });
+    b.innerHTML = `<svg viewBox="0 0 24 24">${icons[name]}</svg>`;
+    return b;
+  };
+  const react = async (m, emoji, mine) => {
+    const res = mine === emoji
+      ? await db.from("pv_msg_reactions").delete().eq("message_id", m.id).eq("user_id", user.id)
+      : await db.from("pv_msg_reactions").upsert({ message_id: m.id, user_id: user.id, emoji });
+    if (res.error) return notify(res.error.message);
+    closePopup();
+    await load();
+  };
   const load = async () => {
     const data = check(await db.from("pv_messages").select("*")
       .or(`and(sender_id.eq.${user.id},recipient_id.eq.${other}),and(sender_id.eq.${other},recipient_id.eq.${user.id})`)
       .order("created_at", { ascending: false }).limit(200)).reverse();
-    const key = "k" + data.map(m => m.id).join();
+    const reacts = data.length ? check(await db.from("pv_msg_reactions").select("*").in("message_id", data.map(m => m.id))) : [];
+    const key = "k" + data.map(m => m.id).join() + reacts.map(r => r.message_id + r.user_id + r.emoji).sort().join();
     if (key === shown) return;
     const ids = [...new Set(data.map(m => m.post_id).filter(i => i && !cache.has(String(i))))];
     if (ids.length) check(await db.from("posts").select("*").in("id", ids)).forEach(p => cache.set(String(p.id), p));
+    const stick = !shown || box.scrollHeight - box.scrollTop - box.clientHeight < 80 || data.at(-1)?.sender_id === user.id;
     shown = key;
+    closePopup();
     box.replaceChildren(...data.map(m => {
       const time = el("small", { textContent: new Date(m.created_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) });
-      const side = m.sender_id === user.id ? " mine" : "";
-      if (!m.post_id) return el("div", { className: "bubble" + side }, el("span", { textContent: m.body }), time);
-      const p = cache.get(String(m.post_id));
-      if (!p) return el("div", { className: "bubble" + side }, el("span", { textContent: "Пин удалён" }), time);
-      return el("a", { className: "pinmsg" + side, href: `pin.html?id=${p.id}` }, thumb(p), el("b", { textContent: p.title || "Пин" }), time);
+      const own = m.sender_id === user.id;
+      const p = m.post_id && cache.get(String(m.post_id));
+      const content = p
+        ? el("a", { className: "pinmsg", href: `pin.html?id=${p.id}` }, thumb(p), el("b", { textContent: p.title || "Пин" }), time)
+        : el("div", { className: "bubble" }, el("span", { textContent: m.post_id ? "Пин удалён" : m.body }), time);
+      const quoted = m.reply_to && data.find(x => x.id === m.reply_to);
+      const mine = reacts.find(r => r.message_id === m.id && r.user_id === user.id)?.emoji;
+      const tools = el("div", { className: "mtools" },
+        tool("reply", "Ответить", () => reply(m)),
+        tool("react", "Реакция", b => open(b, el("div", { className: "pop2 emojis" }, ...["❤️", "😂", "😍", "😮", "👍", "👎"].map(e =>
+          el("button", { type: "button", textContent: e, className: e === mine ? "on" : "", onclick: () => react(m, e, mine) }))))),
+        tool("more", "Ещё", b => {
+          const menu2 = el("div", { className: "pop2 actions2" }, el("button", { type: "button", textContent: "⧉  Копировать", onclick: async () => {
+            try { await navigator.clipboard.writeText(p ? new URL(`pin.html?id=${p.id}`, location.href).href : m.body); }
+            catch { notify("Не удалось скопировать."); }
+            closePopup();
+          } }));
+          if (own) menu2.append(el("button", { type: "button", className: "danger", textContent: "🗑  Удалить", onclick: async () => {
+            const { error } = await db.from("pv_messages").delete().eq("id", m.id);
+            if (error) return notify(error.message);
+            if (replyTo?.id === m.id) reply(null);
+            await load();
+          } }));
+          open(b, menu2);
+        }));
+      const row = el("div", { className: "msg" + (own ? " mine" : "") });
+      if (quoted) row.append(el("div", { className: "quote", textContent: "↩ " + short(quoted) }));
+      row.append(el("div", { className: "line" }, content, tools));
+      const found = reacts.filter(r => r.message_id === m.id);
+      if (found.length) row.append(el("div", { className: "chip", textContent: found.map(r => r.emoji).join(" ") }));
+      content.addEventListener("click", () => row.classList.toggle("open"));
+      return row;
     }));
     if (!data.length) box.replaceChildren(el("div", { className: "hello" },
       el("div", { className: "faces" }, face(friend), face(me)), el("b", { textContent: nameOf(friend) }),
       el("p", { textContent: "Это может стать началом чего-то хорошего" })));
-    box.scrollTop = box.scrollHeight;
+    if (stick) box.scrollTop = box.scrollHeight;
     if (data.some(m => !m.is_read && m.recipient_id === user.id))
       await db.from("pv_messages").update({ is_read: true }).eq("sender_id", other).eq("recipient_id", user.id);
   };
 
   const send = async extra => {
-    const { error } = await db.from("pv_messages").insert({ sender_id: user.id, recipient_id: other, ...extra });
+    const { error } = await db.from("pv_messages").insert({ sender_id: user.id, recipient_id: other, ...(replyTo ? { reply_to: replyTo.id } : {}), ...extra });
     if (error) {
       notify(/policy/i.test(error.message) ? "Не отправлено: подпишитесь на пользователя. Также отправка невозможна при блокировке." : error.message);
       return false;
     }
+    reply(null);
     await load();
     return true;
   };
