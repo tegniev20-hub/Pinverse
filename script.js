@@ -1,13 +1,13 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=28";
-import { collageStudio } from "./collage.js?v=28";
-import { profileStats, saveToggle } from "./social.js?v=28";
-import { reactions, bell, inbox } from "./notifications.js?v=28";
-import { musicPicker, clip } from "./music.js?v=28";
-import { autoSound, viewer } from "./player.js?v=28";
-import { chat } from "./chat.js?v=28";
-import { pinLayout } from "./pinlayout.js?v=28";
+import { pinTools } from "./tools.js?v=29";
+import { collageStudio } from "./collage.js?v=29";
+import { profileStats, saveToggle } from "./social.js?v=29";
+import { reactions, bell, inbox } from "./notifications.js?v=29";
+import { musicPicker, clip } from "./music.js?v=29";
+import { autoSound, viewer } from "./player.js?v=29";
+import { chat } from "./chat.js?v=29";
+import { pinLayout } from "./pinlayout.js?v=29";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -237,7 +237,6 @@ async function pin(user) {
   pinTools(db, p, user, notify);
   if (user?.id !== p.user_id) $("pin").append(report); else report.remove();
   await saveToggle(db, p, user, save, board, notify);
-  pinLayout();
   if (user?.id === p.user_id) $("pin").append(make("button", { textContent: "Удалить", onclick: async () => {
     const { error } = await db.from("posts").delete().eq("id", p.id);
     if (error) return notify(error.message);
@@ -245,7 +244,9 @@ async function pin(user) {
     if (path) await db.storage.from("posts").remove([decodeURIComponent(path)]);
     location.href = "profile.html";
   } }));
-  show(check(await posts().eq("category", p.category || "").neq("id", p.id).limit(20)));
+  pinLayout();
+  const more = check(await posts().neq("id", p.id).limit(60));
+  show(more.sort((x, y) => (y.category === p.category) - (x.category === p.category)));
 }
 
 async function profile(user) {

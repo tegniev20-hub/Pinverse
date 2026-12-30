@@ -520,3 +520,10 @@ nav a.waves,.top a.waves{overflow:visible}
 .pinbar button{white-space:nowrap}
 .pop .author{box-shadow:none;background:var(--soft)}
 @media (max-width:600px){.pinbar{gap:0}.pinbar .tool,.pinbar>button:first-child{padding:0 8px!important}.pinbar>button:last-child{font-size:12px!important;padding:0 12px}}
+
+/* Колонки похожих пинов */
+.pinwrap .left{min-width:0}
+.pinwrap .cols{display:flex;gap:14px;align-items:flex-start;columns:auto}
+.left>.cols{margin-top:14px}
+.pinwrap .col{flex:1;min-width:0;display:flex;flex-direction:column}
+.pinwrap>.related>.feed.cols{columns:auto}

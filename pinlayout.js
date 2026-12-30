@@ -27,4 +27,34 @@ export function pinLayout() {
   card.append(bar, sharePop, morePop, media, info, comments);
   related.append(feed.previousElementSibling, feed);
   wrap.replaceChildren(card, related);
+  fill(card, related, feed);
+}
+
+// Похожие пины заполняют колонки справа и место под фото
+function fill(card, related, feed) {
+  if (window.innerWidth <= 900) return;
+  const el = className => Object.assign(document.createElement("div"), { className });
+  const left = el("left"), under = el("cols");
+  card.before(left);
+  left.append(card, under);
+  const ready = m => new Promise(done => {
+    if (m.tagName === "IMG" ? m.complete : m.readyState > 0) return done();
+    m.onload = m.onloadedmetadata = m.onerror = done;
+    setTimeout(done, 3000);
+  });
+  const watch = new MutationObserver(async () => {
+    const cards = [...feed.querySelectorAll(":scope > .card")];
+    if (!cards.length) return;
+    watch.disconnect();
+    cards.forEach(c => { const img = c.querySelector("img"); if (img) img.loading = "eager"; });
+    await Promise.all(cards.map(c => { const m = c.querySelector("img,video"); return m && ready(m); }));
+    const count = Math.max(2, Math.min(4, Math.floor(related.clientWidth / 180)));
+    const columns = (box, n) => Array.from({ length: n }, () => box.appendChild(el("col")));
+    feed.replaceChildren();
+    feed.classList.add("cols");
+    const all = [...columns(under, 2), ...columns(feed, count)];
+    const bottom = col => col.getBoundingClientRect().bottom;
+    for (const c of cards) all.reduce((a, b) => bottom(b) < bottom(a) ? b : a).append(c);
+  });
+  watch.observe(feed, { childList: true });
 }
