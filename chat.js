@@ -75,7 +75,7 @@ export async function chat(db, user, notify) {
     : el("img", { src: p.image_url, alt: p.title || "", loading: "lazy" });
   const cache = new Map();
   let shown = "", replyTo = null, popup = null;
-  const short = m => m.post_id ? "📌 Пин" : m.body.slice(0, 70);
+  const short = m => m.post_id ? "Пин" : m.body.slice(0, 70);
   const bar = el("div", { className: "replybar", hidden: true }), barText = el("span");
   const reply = m => {
     replyTo = m;
@@ -136,12 +136,12 @@ export async function chat(db, user, notify) {
         tool("react", "Реакция", b => open(b, el("div", { className: "pop2 emojis" }, ...["❤️", "😂", "😍", "😮", "👍", "👎"].map(e =>
           el("button", { type: "button", textContent: e, className: e === mine ? "on" : "", onclick: () => react(m, e, mine) }))))),
         tool("more", "Ещё", b => {
-          const menu2 = el("div", { className: "pop2 actions2" }, el("button", { type: "button", textContent: "⧉  Копировать", onclick: async () => {
+          const menu2 = el("div", { className: "pop2 actions2" }, el("button", { type: "button", textContent: "Копировать", onclick: async () => {
             try { await navigator.clipboard.writeText(p ? new URL(`pin.html?id=${p.id}`, location.href).href : m.body); }
             catch { notify("Не удалось скопировать."); }
             closePopup();
           } }));
-          if (own) menu2.append(el("button", { type: "button", className: "danger", textContent: "🗑  Удалить", onclick: async () => {
+          if (own) menu2.append(el("button", { type: "button", className: "danger", textContent: "Удалить", onclick: async () => {
             const { error } = await db.from("pv_messages").delete().eq("id", m.id);
             if (error) return notify(error.message);
             if (replyTo?.id === m.id) reply(null);
@@ -196,7 +196,7 @@ export async function chat(db, user, notify) {
     if (error) return grid.textContent = error.message;
     grid.replaceChildren(...data.map(p => el("button", { type: "button", title: p.title || "", onclick: async () => {
       picker.close();
-      await send({ body: "📌 Пин", post_id: p.id });
+      await send({ body: "Пин", post_id: p.id });
     } }, thumb(p))));
   };
 

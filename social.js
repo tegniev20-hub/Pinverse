@@ -15,7 +15,7 @@ export async function profileStats(db, user, id, posts, show, notify) {
       const a = make("a", { className: "owner", href: `profile.html?id=${p.id}` });
       const mutual = mine.includes(p.id) && fans.includes(p.id);
       const text = make("span");
-      text.append(make("b", { textContent: p.pv_handle ? "@" + p.pv_handle : p.username }), make("small", { textContent: mutual ? "🤝 Взаимная подписка" : "✨ " + (p.username || "") }));
+      text.append(make("b", { textContent: p.pv_handle ? "@" + p.pv_handle : p.username }), make("small", { textContent: mutual ? "Взаимная подписка" : "" + (p.username || "") }));
       a.append(make("img", { width: 36, height: 36, src: p.avatar_url || "logo.svg", alt: "" }), text);
       return a;
     }), ...(rows.length ? [] : [make("p", { textContent: "Пока никого." })]),
@@ -46,14 +46,14 @@ export async function profileStats(db, user, id, posts, show, notify) {
       };
       const actions = make("div", { className: "followrow" });
       actions.append(follow);
-      if (on) actions.append(make("a", { className: "msgbtn", href: `chat.html?u=${id}`, textContent: "💬 Написать" }));
+      if (on) actions.append(make("a", { className: "msgbtn", href: `chat.html?u=${id}`, textContent: "Написать" }));
       items.push(actions);
       if (on && subs.includes(user.id)) items.push(make("small", { textContent: "Взаимная подписка" }));
     }
     if (user?.id === id) {
       const unread = check(await db.from("pv_messages").select("id").eq("recipient_id", id).eq("is_read", false)).length;
       const actions = make("div", { className: "followrow" });
-      actions.append(make("a", { className: "msgbtn", href: "chat.html", textContent: unread ? `💬 Сообщения (${unread})` : "💬 Сообщения" }));
+      actions.append(make("a", { className: "msgbtn", href: "chat.html", textContent: unread ? `Сообщения (${unread})` : "Сообщения" }));
       items.push(actions);
     }
     bar.replaceChildren(...items);
@@ -66,7 +66,7 @@ export async function saveToggle(db, p, user, button, board, notify) {
   const key = { user_id: user.id, post_id: String(p.id) };
   const row = () => db.from("pv_saves").select("board").eq("user_id", key.user_id).eq("post_id", key.post_id).maybeSingle();
   let saved = check(await row());
-  const draw = () => button.textContent = saved ? "Убрать из сохранённых" : "Сохранить";
+  const draw = () => button.textContent = saved ? "Сохранено" : "Сохранить";
   board.value = saved?.board || "";
   button.onclick = async () => {
     button.disabled = true;

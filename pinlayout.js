@@ -1,4 +1,6 @@
-// Страница пина: панель действий над фото, похожие пины рядом
+// Страница пина: фото слева, действия и комментарии справа
+import { icon } from "./icons.js?v=33";
+
 export function pinLayout() {
   const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
   const info = document.getElementById("pin"), media = document.getElementById("media");
@@ -18,19 +20,34 @@ export function pinLayout() {
     sharePop.hidden = morePop.hidden = true;
     pop.hidden = !open;
   };
-  const icon = (text, label, onclick) => el("button", { type: "button", className: "tool", textContent: text, title: label, onclick });
+  const tool = (name, label, onclick) => {
+    const b = el("button", { type: "button", className: "tool", title: label, onclick });
+    b.setAttribute("aria-label", label);
+    b.innerHTML = icon(name);
+    return b;
+  };
+  const input = document.getElementById("text");
+  input.placeholder = "Добавьте комментарий";
+  const send = document.querySelector("#comment button");
+  send.innerHTML = icon("send");
+  send.setAttribute("aria-label", "Отправить");
   const bar = el("div", { className: "pinbar" });
-  bar.append(like, icon("💬", "Комментарии", () => document.getElementById("text").focus()),
-    icon("📤", "Поделиться", toggle(sharePop)), icon("•••", "Ещё", toggle(morePop)), save);
-  info.replaceChildren(title, owner, actions);
-  const card = el("div", { className: "pincard" }), related = el("div", { className: "related" });
-  card.append(bar, sharePop, morePop, media, info, comments);
+  bar.append(like, tool("comment", "Комментарии", () => input.focus()),
+    tool("share", "Поделиться", toggle(sharePop)), tool("more", "Ещё", toggle(morePop)), save);
+  info.replaceChildren(owner, title);
+  const card = el("div", { className: "pincard" }), photo = el("div", { className: "photo" });
+  const side = el("div", { className: "side" }), related = el("div", { className: "related" });
+  const back = tool("back", "Назад", () => history.length > 1 ? history.back() : location.href = "index.html");
+  back.className = "goback";
+  photo.append(back, media);
+  side.append(bar, sharePop, morePop, info, comments);
+  card.append(photo, side);
   related.append(feed.previousElementSibling, feed);
   wrap.replaceChildren(card, related);
   fill(card, related, feed);
 }
 
-// Похожие пины заполняют колонки справа и место под фото
+// Похожие пины заполняют колонки справа и место под карточкой
 function fill(card, related, feed) {
   if (window.innerWidth <= 900) return;
   const el = className => Object.assign(document.createElement("div"), { className });
@@ -48,11 +65,11 @@ function fill(card, related, feed) {
     watch.disconnect();
     cards.forEach(c => { const img = c.querySelector("img"); if (img) img.loading = "eager"; });
     await Promise.all(cards.map(c => { const m = c.querySelector("img,video"); return m && ready(m); }));
-    const count = Math.max(2, Math.min(4, Math.floor(related.clientWidth / 180)));
     const columns = (box, n) => Array.from({ length: n }, () => box.appendChild(el("col")));
+    const fit = box => Math.max(2, Math.min(4, Math.floor(box.clientWidth / 190)));
     feed.replaceChildren();
     feed.classList.add("cols");
-    const all = [...columns(under, 2), ...columns(feed, count)];
+    const all = [...columns(under, fit(left)), ...columns(feed, fit(related))];
     const bottom = col => col.getBoundingClientRect().bottom;
     for (const c of cards) all.reduce((a, b) => bottom(b) < bottom(a) ? b : a).append(c);
   });

@@ -6,7 +6,7 @@ export function musicPicker(db, notify) {
   const cut = el("div", { hidden: true });
   const list = el("div"), search = el("input", { type: "search", placeholder: "Найти музыку..." });
   let chosen = null;
-  box.append(el("h2", { textContent: "🎵 Музыка" }), search, list, cut, el("button", { type: "button", textContent: "Закрыть", onclick: () => box.close() }));
+  box.append(el("h2", { textContent: "Музыка" }), search, list, cut, el("button", { type: "button", textContent: "Закрыть", onclick: () => box.close() }));
   box.onclose = () => { player.pause(); cut.hidden = true; list.hidden = search.hidden = false; };
   const trim = track => {
     const label = el("p"), slider = el("input", { type: "range", min: 0, max: 0, value: 0, step: 1 });
@@ -28,7 +28,7 @@ export function musicPicker(db, notify) {
   document.body.append(box);
   const pick = track => {
     chosen = track;
-    open.textContent = track ? "🎵 " + track.title : "🎵 Выбрать музыку";
+    open.textContent = track ? "" + track.title : "Выбрать музыку";
     clear.hidden = !track;
     box.close();
   };

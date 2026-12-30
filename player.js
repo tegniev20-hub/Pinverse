@@ -1,3 +1,4 @@
+import { icon } from "./icons.js?v=33";
 // Звук играет сам; нажатие на фото или видео включает и выключает его
 export function autoSound(box, enabled) {
   const video = box.querySelector("video"), audio = box.querySelector("audio");
@@ -8,7 +9,10 @@ export function autoSound(box, enabled) {
   const badge = Object.assign(document.createElement("button"), { type: "button", className: "sound" });
   box.append(badge);
   let on = false;
-  const draw = () => badge.textContent = on ? "🔊" : "🔇 Нажмите для звука";
+  const draw = () => {
+    badge.innerHTML = icon(on ? "soundOn" : "soundOff");
+    badge.setAttribute("aria-label", on ? "Выключить звук" : "Включить звук");
+  };
   const set = async value => {
     on = value;
     if (video) video.muted = !on;
@@ -32,7 +36,9 @@ export function viewer(box, p) {
   const full = Object.assign(document.createElement("dialog"), { className: "full" });
   full.append(Object.assign(document.createElement("img"), { src: p.image_url, alt: p.title || "" }));
   full.onclick = () => full.close();
-  const open = Object.assign(document.createElement("button"), { type: "button", className: "expand", textContent: "⛶ На весь экран" });
+  const open = Object.assign(document.createElement("button"), { type: "button", className: "expand", title: "На весь экран" });
+  open.innerHTML = icon("expand");
+  open.setAttribute("aria-label", "На весь экран");
   open.onclick = e => { e.stopPropagation(); full.showModal(); };
   box.append(open);
   document.body.append(full);
