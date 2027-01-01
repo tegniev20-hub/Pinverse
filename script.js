@@ -1,15 +1,16 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=34";
-import { collageStudio } from "./collage.js?v=34";
-import { profileStats, saveToggle } from "./social.js?v=34";
-import { reactions, bell, inbox } from "./notifications.js?v=34";
-import { musicPicker, clip } from "./music.js?v=34";
-import { autoSound, viewer } from "./player.js?v=34";
-import { chat } from "./chat.js?v=34";
-import { pinLayout } from "./pinlayout.js?v=34";
-import { presence } from "./presence.js?v=34";
-import { icon } from "./icons.js?v=34";
+import { pinTools } from "./tools.js?v=35";
+import { collageStudio } from "./collage.js?v=35";
+import { profileStats, saveToggle } from "./social.js?v=35";
+import { reactions, bell, inbox } from "./notifications.js?v=35";
+import { musicPicker, clip } from "./music.js?v=35";
+import { autoSound, viewer } from "./player.js?v=35";
+import { chat } from "./chat.js?v=35";
+import { pinLayout } from "./pinlayout.js?v=35";
+import { presence } from "./presence.js?v=35";
+import { icon } from "./icons.js?v=35";
+import { compress, weekTheme, askInterests, invite } from "./extras.js?v=35";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -56,6 +57,7 @@ const media = (p, full) => p.media_type === "video"
   ? make("video", { src: p.image_url.startsWith("blob:") ? p.image_url : p.image_url + "#t=0.1", controls: !!full, muted: !full, playsInline: true, preload: !full && pref("saver") === "on" ? "none" : "metadata" })
   : make("img", { src: p.image_url, alt: p.title || "", loading: "lazy", decoding: "async" });
 async function upload(user, file) {
+  file = await compress(file);
   const path = `${user.id}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
   check(await db.storage.from("posts").upload(path, file));
   return db.storage.from("posts").getPublicUrl(path).data.publicUrl;
@@ -103,6 +105,12 @@ async function home(user) {
     [all[i], all[k]] = [all[k], all[i]];
   }
   let cat = "Все";
+  const prefer = list => {
+    const liked = pref("interests").split(",");
+    const score = new Map(list.map(p => [p, Math.random() + (liked.includes(p.category) ? .6 : 0)]));
+    list.sort((a, b) => score.get(b) - score.get(a));
+  };
+  prefer(all);
   const follows = user ? check(await db.from("pv_follows").select("following").eq("follower", user.id)).map(f => f.following) : [];
   const draw = () => {
     const q = $("search").value.toLowerCase();
@@ -114,12 +122,30 @@ async function home(user) {
   $("cats").before(found);
   $("search").placeholder = "Поиск идей и людей (@ник)";
   let timer, last = 0;
+  $("search").before(weekTheme($("search")));
+  if (!pref("interests")) $("cats").before(askInterests(CATS, picked => {
+    pref("interests", picked.join(",") || "-");
+    prefer(all); draw();
+  }));
+  if (all.length === 100) {
+    const more = make("button", { type: "button", className: "more", textContent: "Показать ещё" });
+    more.onclick = async () => {
+      more.disabled = true;
+      try {
+        const next = check(await posts().range(all.length, all.length + 99));
+        all.push(...next); draw();
+        if (next.length < 100) more.remove();
+      } catch (err) { notify(err.message); }
+      more.disabled = false;
+    };
+    $("feed").after(more);
+  }
   $("search").oninput = () => {
     draw();
     clearTimeout(timer);
     const run = ++last;
     timer = setTimeout(async () => {
-      const raw = $("search").value.trim(), term = raw.replace(/[^\p{L}\p{N}_.]/gu, "");
+      const raw = $("search").value.trim(), term = raw.startsWith("#") ? "" : raw.replace(/[^\p{L}\p{N}_.]/gu, "");
       $("feed").hidden = raw.startsWith("@");
       if (term.length < 2) return found.replaceChildren();
       const { data, error } = await db.from("profiles").select("id,username,pv_handle,avatar_url")
@@ -148,6 +174,7 @@ async function create(user) {
     if (f) $("preview").replaceChildren(media({ image_url: URL.createObjectURL(f), media_type: f.type.startsWith("video/") ? "video" : "image" }, true));
   };
   const music = musicPicker(db, notify);
+  $("title").value = (new URLSearchParams(location.search).get("tag") || "").slice(0, 30);
   $("create").onsubmit = async e => {
     e.preventDefault();
     const button = e.submitter;
@@ -368,6 +395,7 @@ function settings() {
       else { await navigator.clipboard.writeText(url); notify("Ссылка на профиль скопирована."); }
     } catch (err) { if (err.name !== "AbortError") notify(url); }
   };
+  $("invite").onclick = () => invite(notify);
   $("out").onclick = async () => { await db.auth.signOut(); location.href = "login.html"; };
 }
 
