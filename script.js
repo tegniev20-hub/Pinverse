@@ -1,16 +1,16 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=35";
-import { collageStudio } from "./collage.js?v=35";
-import { profileStats, saveToggle } from "./social.js?v=35";
-import { reactions, bell, inbox } from "./notifications.js?v=35";
-import { musicPicker, clip } from "./music.js?v=35";
-import { autoSound, viewer } from "./player.js?v=35";
-import { chat } from "./chat.js?v=35";
-import { pinLayout } from "./pinlayout.js?v=35";
-import { presence } from "./presence.js?v=35";
-import { icon } from "./icons.js?v=35";
-import { compress, weekTheme, askInterests, invite } from "./extras.js?v=35";
+import { pinTools } from "./tools.js?v=36";
+import { collageStudio } from "./collage.js?v=36";
+import { profileStats, saveToggle } from "./social.js?v=36";
+import { reactions, bell, inbox } from "./notifications.js?v=36";
+import { musicPicker, clip } from "./music.js?v=36";
+import { autoSound, viewer } from "./player.js?v=36";
+import { chat } from "./chat.js?v=36";
+import { pinLayout } from "./pinlayout.js?v=36";
+import { presence } from "./presence.js?v=36";
+import { icon } from "./icons.js?v=36";
+import { compress, weekTheme, askInterests, invite } from "./extras.js?v=36";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;

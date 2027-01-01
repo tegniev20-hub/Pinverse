@@ -720,3 +720,31 @@ body[data-page="login"] #message:not(:empty){flex-basis:100%;order:3;max-width:4
 .interests button.off{background:var(--soft);color:var(--ink)}.interests .ready{background:var(--ink);color:var(--bg)}
 .more{display:block;margin:16px auto}
 @media (max-width:600px){.theme{flex-wrap:wrap}.theme div{flex-basis:100%}}
+
+/* Профиль: ровно и по центру */
+body[data-page="profile"] .msgbtn{min-height:42px;padding:8px 18px;border:0;border-radius:13px;background:var(--soft);color:var(--ink);font-size:14px;font-weight:700;box-shadow:none}
+@media (max-width:600px){
+ body[data-page="profile"] .phead{gap:0;align-items:center}
+ body[data-page="profile"] .pbtns{align-self:stretch;min-height:40px}
+ body[data-page="profile"] .phead .who{flex-direction:column;align-items:center;text-align:center;gap:10px;width:100%}
+ body[data-page="profile"] .phead .who>div{width:100%;text-align:center}
+ body[data-page="profile"] .phead .who img{width:100px;height:100px}
+ body[data-page="profile"] #name{margin:0;font-size:21px}
+ body[data-page="profile"] #name+p{font-size:14px;color:var(--muted);opacity:1}
+ body[data-page="profile"] .stats{justify-content:center;gap:0;margin-top:14px}
+ body[data-page="profile"] .stats button.second{flex:0 0 31%;align-items:center;border-radius:0;transform:none!important}
+ body[data-page="profile"] .stats button.second+button.second{border-left:1px solid var(--line)}
+ body[data-page="profile"] .followrow{margin-top:16px;gap:8px}
+ body[data-page="profile"] .followrow>*{flex:1;min-width:0;padding:0 8px;white-space:nowrap}
+ body[data-page="profile"] .chips:not(#boards){align-self:stretch;margin:16px -14px 8px}
+ body[data-page="profile"] main{padding-left:6px;padding-right:6px}
+ body[data-page="profile"] .phead{padding:0 8px!important}
+ body[data-page="profile"] .chips:not(#boards){margin-left:-6px;margin-right:-6px}
+}
+/* Нижняя панель ближе к краю экрана */
+@media (max-width:600px){
+ header nav{bottom:max(8px,calc(env(safe-area-inset-bottom) - 16px))!important;left:14px;right:14px;padding:4px}
+ header nav a,body[data-page] header nav a{height:50px}
+ main{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+body[data-page="profile"] .followrow>*{margin:0;height:44px}

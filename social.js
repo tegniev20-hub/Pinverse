@@ -1,3 +1,4 @@
+import { invite } from "./extras.js?v=36";
 // Списки подписчиков, лайки и сохранение
 const check = ({ data, error }) => { if (error) throw error; return data; };
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -53,7 +54,8 @@ export async function profileStats(db, user, id, posts, show, notify) {
     if (user?.id === id) {
       const unread = check(await db.from("pv_messages").select("id").eq("recipient_id", id).eq("is_read", false)).length;
       const actions = make("div", { className: "followrow" });
-      actions.append(make("a", { className: "msgbtn", href: "chat.html", textContent: unread ? `Сообщения (${unread})` : "Сообщения" }));
+      actions.append(make("a", { className: "msgbtn", href: "chat.html", textContent: unread ? `Сообщения (${unread})` : "Сообщения" }),
+        make("button", { type: "button", className: "msgbtn", textContent: "Пригласить друга", onclick: () => invite(notify) }));
       items.push(actions);
     }
     bar.replaceChildren(...items);
