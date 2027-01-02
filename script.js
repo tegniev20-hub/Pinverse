@@ -1,16 +1,16 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import { pinTools } from "./tools.js?v=36";
-import { collageStudio } from "./collage.js?v=36";
-import { profileStats, saveToggle } from "./social.js?v=36";
-import { reactions, bell, inbox } from "./notifications.js?v=36";
-import { musicPicker, clip } from "./music.js?v=36";
-import { autoSound, viewer } from "./player.js?v=36";
-import { chat } from "./chat.js?v=36";
-import { pinLayout } from "./pinlayout.js?v=36";
-import { presence } from "./presence.js?v=36";
-import { icon } from "./icons.js?v=36";
-import { compress, weekTheme, askInterests, invite } from "./extras.js?v=36";
+import { pinTools } from "./tools.js?v=37";
+import { collageStudio } from "./collage.js?v=37";
+import { profileStats, saveToggle } from "./social.js?v=37";
+import { reactions, bell, inbox } from "./notifications.js?v=37";
+import { musicPicker, clip } from "./music.js?v=37";
+import { autoSound, viewer } from "./player.js?v=37";
+import { chat } from "./chat.js?v=37";
+import { pinLayout } from "./pinlayout.js?v=37";
+import { presence } from "./presence.js?v=37";
+import { icon } from "./icons.js?v=37";
+import { compress, weekTheme, askInterests, invite } from "./extras.js?v=37";
 const db = createClient("https://ztwiwbwtrkxliyngsuay.supabase.co", "sb_publishable_YtcXIAqqA35k8AWmrndf2Q_r87BnFw0");
 const $ = id => document.getElementById(id);
 const page = document.body.dataset.page;
@@ -155,7 +155,7 @@ async function home(user) {
       found.replaceChildren(...data.map(p => {
         const a = make("a", { className: "owner note", href: `profile.html?id=${p.id}` }), text = make("span");
         text.append(make("b", { textContent: p.pv_handle ? "@" + p.pv_handle : p.username }), make("small", { textContent: p.username || "" }));
-        a.append(make("img", { src: p.avatar_url || "logo.svg", alt: "" }), text);
+        a.append(make("img", { src: p.avatar_url || "logo.svg?v=2", alt: "" }), text);
         return a;
       }));
       if (!data.length && raw.startsWith("@")) found.textContent = "Никого не нашли.";
@@ -210,7 +210,7 @@ async function pin(user) {
   const owner = make("a", { className: "owner", href: `profile.html?id=${p.user_id}` });
   const nick = make("span");
   nick.append(make("b", { textContent: author?.pv_handle ? "@" + author.pv_handle : author?.username || "пользователь" }), make("small", { textContent: author?.pv_handle ? author.username : "" }));
-  owner.append(make("img", { src: author?.avatar_url || "logo.svg", alt: "" }), nick);
+  owner.append(make("img", { src: author?.avatar_url || "logo.svg?v=2", alt: "" }), nick);
   $("pin").append(owner, make("h1", { textContent: p.title || "Без названия" }),
     board, save);
   const comments = async () => {
@@ -221,7 +221,7 @@ async function pin(user) {
     $("comments").replaceChildren(...list.map(c => {
       const row = make("p");
       row.append(make("a", { className: "author", href: `profile.html?id=${c.user_id}`, textContent: (names.find(n => n.id === c.user_id)?.username || "пользователь") + ": " }), c.body);
-      row.prepend(make("img", { className: "mini", alt: "", src: names.find(n => n.id === c.user_id)?.avatar_url || "logo.svg" }));
+      row.prepend(make("img", { className: "mini", alt: "", src: names.find(n => n.id === c.user_id)?.avatar_url || "logo.svg?v=2" }));
       if (c.user_id === user?.id) row.append(make("button", { type: "button", className: "second del", textContent: "Удалить", onclick: async () => {
         const { error } = await db.from("pv_comments").delete().eq("id", c.id);
         error ? notify(error.message) : await comments();
@@ -295,7 +295,7 @@ async function profile(user) {
   $("name").textContent = me?.username || "Пользователь";
   if (me?.pv_handle) $("name").after(make("p", { textContent: "@" + me.pv_handle }));
   $("bio").textContent = me?.bio || "";
-  $("avatar").src = me?.avatar_url || "logo.svg";
+  $("avatar").src = me?.avatar_url || "logo.svg?v=2";
   $("gear").hidden = $("boardsbtn").hidden = !own;
   $("editbtn").hidden = !own;
   $("editbtn").onclick = () => $("edit").hidden = !$("edit").hidden;

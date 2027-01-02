@@ -46,7 +46,7 @@ export async function inbox(db, user, notify) {
   box.replaceChildren(...data.map(n => {
     const who = people.find(x => x.id === n.actor_id);
     const a = Object.assign(document.createElement("a"), { className: "note" + (n.is_read ? "" : " new"), href: n.post_id ? `pin.html?id=${n.post_id}` : `profile.html?id=${n.actor_id}` });
-    const img = Object.assign(document.createElement("img"), { src: who?.avatar_url || "logo.svg", alt: "" });
+    const img = Object.assign(document.createElement("img"), { src: who?.avatar_url || "logo.svg?v=2", alt: "" });
     const info = document.createElement("span");
     const min = Math.floor((Date.now() - new Date(n.created_at)) / 60000);
     const ago = min < 1 ? "сейчас" : min < 60 ? `${min} мин` : min < 1440 ? `${Math.floor(min / 60)} ч` : `${Math.floor(min / 1440)} дн`;

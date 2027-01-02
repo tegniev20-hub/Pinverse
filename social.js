@@ -1,4 +1,4 @@
-import { invite } from "./extras.js?v=36";
+import { invite } from "./extras.js?v=37";
 // Списки подписчиков, лайки и сохранение
 const check = ({ data, error }) => { if (error) throw error; return data; };
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -17,7 +17,7 @@ export async function profileStats(db, user, id, posts, show, notify) {
       const mutual = mine.includes(p.id) && fans.includes(p.id);
       const text = make("span");
       text.append(make("b", { textContent: p.pv_handle ? "@" + p.pv_handle : p.username }), make("small", { textContent: mutual ? "Взаимная подписка" : "" + (p.username || "") }));
-      a.append(make("img", { width: 36, height: 36, src: p.avatar_url || "logo.svg", alt: "" }), text);
+      a.append(make("img", { width: 36, height: 36, src: p.avatar_url || "logo.svg?v=2", alt: "" }), text);
       return a;
     }), ...(rows.length ? [] : [make("p", { textContent: "Пока никого." })]),
       make("button", { textContent: "Закрыть", onclick: () => box.close() }));

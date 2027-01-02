@@ -7,7 +7,7 @@ export async function chat(db, user, notify) {
   const other = new URLSearchParams(location.search).get("u");
   const people = async ids => ids.length ? check(await db.from("profiles").select("id,username,pv_handle,avatar_url").in("id", ids)) : [];
   const nameOf = p => p?.username || p?.pv_handle || "Пользователь";
-  const face = (p, cls = "face") => el("img", { className: cls, src: p?.avatar_url || "logo.svg", alt: "" });
+  const face = (p, cls = "face") => el("img", { className: cls, src: p?.avatar_url || "logo.svg?v=2", alt: "" });
 
   if (!other) {
     form.hidden = true;
