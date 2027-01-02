@@ -748,3 +748,6 @@ body[data-page="profile"] .msgbtn{min-height:42px;padding:8px 18px;border:0;bord
  main{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
 }
 body[data-page="profile"] .followrow>*{margin:0;height:44px}
+
+/* На ноутбуке всегда крупные карточки */
+@media (min-width:601px){body:not([data-page="pin"]) .feed{columns:4 280px}}
