@@ -751,3 +751,20 @@ body[data-page="profile"] .followrow>*{margin:0;height:44px}
 
 /* На ноутбуке всегда крупные карточки */
 @media (min-width:601px){body:not([data-page="pin"]) .feed{columns:4 280px}}
+
+/* ===== Цвета логотипа: кремовый, чёрный, красный ===== */
+:root,:root[data-theme="light"]{--red:#e0103f;--bg:#f7f4ef;--ink:#111111;--soft:#ece7df;--line:rgba(17,17,17,.1);--muted:#625d55;--glass:rgba(247,244,239,.92);--glass2:rgba(247,244,239,.92);--edge:rgba(17,17,17,.08)}
+:root[data-theme="dark"]{--red:#ff2e57;--bg:#111111;--ink:#f7f4ef;--soft:#222120;--line:rgba(247,244,239,.12);--muted:#b7b1a7;--glass:rgba(17,17,17,.92);--glass2:rgba(17,17,17,.92);--edge:rgba(247,244,239,.12)}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{--red:#ff2e57;--bg:#111111;--ink:#f7f4ef;--soft:#222120;--line:rgba(247,244,239,.12);--muted:#b7b1a7;--glass:rgba(17,17,17,.92);--glass2:rgba(17,17,17,.92);--edge:rgba(247,244,239,.12)}}
+.logo{color:var(--ink)}
+.end{height:1px}
+.theme{background:#111;color:#f7f4ef}.theme small{color:#ff6b85}
+.theme a{background:var(--red);color:#fff}
+body[data-page] header nav a{background:transparent;color:var(--ink)}
+body[data-page="index"] header nav a[href="index.html"],body[data-page="create"] header nav a[href="create.html"],body[data-page="chat"] header nav a[href="chat.html"],body[data-page="notifications"] header nav a[href="notifications.html"],body[data-page="profile"] header nav a[href="profile.html"]{background:var(--ink);color:var(--bg)}
+.mine .bubble,.bubble.mine{background:var(--ink);color:var(--bg)}
+body[data-page="login"] #login.box{background:#f7f4ef;color:#111}
+body[data-page="login"] .slogan{color:#f7f4ef}.slogan span{color:#e0103f}
+body[data-page="login"] #login .tabs{background:#ece7df}
+body[data-page="login"] #login input:not([type=checkbox]){background:#fff}
+body[data-page="login"] #login #go{background:#e0103f}

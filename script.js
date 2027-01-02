@@ -127,18 +127,22 @@ async function home(user) {
     pref("interests", picked.join(",") || "-");
     prefer(all); draw();
   }));
+  // следующие пины подгружаются сами при прокрутке
   if (all.length === 100) {
-    const more = make("button", { type: "button", className: "more", textContent: "Показать ещё" });
-    more.onclick = async () => {
-      more.disabled = true;
+    const end = make("div", { className: "end" });
+    let busy = false;
+    const watch = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting || busy) return;
+      busy = true;
       try {
         const next = check(await posts().range(all.length, all.length + 99));
         all.push(...next); draw();
-        if (next.length < 100) more.remove();
-      } catch (err) { notify(err.message); }
-      more.disabled = false;
-    };
-    $("feed").after(more);
+        if (next.length < 100) watch.disconnect();
+      } catch (err) { notify(err.message); watch.disconnect(); }
+      busy = false;
+    }, { rootMargin: "600px" });
+    $("feed").after(end);
+    watch.observe(end);
   }
   $("search").oninput = () => {
     draw();
